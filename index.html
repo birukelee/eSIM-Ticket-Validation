@@ -550,7 +550,6 @@
               <tr>
                 <th>MSISDN</th>
                 <th>Ticket</th>
-                <th>Tier</th>
                 <th>Activated</th>
               </tr>
             </thead>
@@ -839,7 +838,6 @@
           return `<tr>
             <td><strong>${r.msisdn || '—'}</strong></td>
             <td>${r.ticket_code}</td>
-            <td>${r.ticket_tier}</td>
             <td>${when}</td>
           </tr>`;
         })
