@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Safaricom · Concert eSIM</title>
+  <title>Safaricom · eSIM</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
@@ -62,7 +62,6 @@
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
 
-    /* Top Bar */
     .nav {
       position: sticky;
       top: 0;
@@ -126,14 +125,12 @@
     .icon-btn:hover { background: var(--panel-2); border-color: var(--green); }
     .icon-btn svg, .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-    /* Shell */
     .shell {
       max-width: 780px;
       margin: 0 auto;
       padding: 24px 18px 56px;
     }
 
-    /* Auth */
     .auth-wrap {
       max-width: 400px;
       margin: 44px auto 0;
@@ -144,18 +141,23 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--green);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
     h1 {
       font-size: 22px;
       font-weight: 650;
       letter-spacing: -0.025em;
-      margin-bottom: 6px;
+    }
+    .shop-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 3px;
     }
     .lead {
       font-size: 14px;
       color: var(--muted);
       line-height: 1.5;
+      margin-top: 6px;
       margin-bottom: 18px;
     }
 
@@ -175,10 +177,7 @@
       margin-bottom: 6px;
     }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
+    .input-row { display: flex; gap: 8px; }
     .input {
       width: 100%;
       height: 42px;
@@ -214,7 +213,7 @@
     }
     .btn:hover:not(:disabled) { background: var(--panel-2); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-sm { height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
     .btn-green {
       background: var(--green);
       color: var(--green-ink);
@@ -235,39 +234,24 @@
     .notice-warn { background: var(--warn-bg); color: var(--warn-fg); }
     .notice-bad { background: var(--bad-bg); color: var(--bad-fg); }
 
-    /* Workspace Header & Segmented Tabs */
     .ws-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
-    .seg {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-    }
-    .seg button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 550;
-      padding: 6px 13px;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-    .seg button.active {
-      background: var(--panel);
-      color: var(--ink);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    .credit-chip {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      margin-top: 4px;
     }
 
-    /* Horizontal 2:1 Concert Poster Card */
     .poster-card {
       position: relative;
       width: 100%;
@@ -318,7 +302,6 @@
       white-space: nowrap;
     }
 
-    /* Single Primary Action Button */
     .claim-launcher {
       width: 100%;
       display: flex;
@@ -338,7 +321,6 @@
     .claim-launcher-title { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; }
     .claim-launcher-sub { font-size: 13px; opacity: 0.88; margin-top: 2px; }
 
-    /* Stepper inside Flow */
     .step-pill {
       display: inline-flex;
       align-items: center;
@@ -371,26 +353,12 @@
       margin-bottom: 12px;
     }
 
-    /* KPIs & Ledger */
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--panel);
-      overflow: hidden;
-      margin-top: 16px;
-    }
-    .kpi { padding: 13px 15px; border-right: 1px solid var(--line); }
-    .kpi:last-child { border-right: none; }
-    .kpi-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .kpi-val { font-size: 19px; font-weight: 650; margin-top: 3px; letter-spacing: -0.02em; }
-
     .table-card {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 14px;
       overflow: hidden;
+      margin-top: 18px;
     }
     .table-top {
       padding: 12px 16px;
@@ -400,6 +368,11 @@
       align-items: center;
       font-size: 13px;
       font-weight: 600;
+    }
+    .table-count {
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: 6px;
     }
     .scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -411,22 +384,14 @@
     }
     th { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     tr:last-child td { border-bottom: none; }
-
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 16px;
+      white-space: normal;
     }
-    .b-AVAILABLE { background: var(--ok-bg); color: var(--ok-fg); }
-    .b-IN_PROGRESS { background: var(--warn-bg); color: var(--warn-fg); }
-    .b-SOLD { background: var(--panel-2); color: var(--muted); }
 
     @media (max-width: 640px) {
-      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .kpi:nth-child(2) { border-right: none; }
-      .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid var(--line); }
       .shop-tag { display: none; }
     }
   </style>
@@ -441,11 +406,9 @@
       <div class="nav-right">
         <span id="shopTag" class="shop-tag hidden"></span>
         <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle theme">
-          <!-- Moon icon (switches to dark) -->
           <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
-          <!-- Sun icon (switches to light) -->
           <svg id="sunIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
           </svg>
@@ -494,140 +457,116 @@
       <div class="ws-head">
         <div>
           <div class="eyebrow">Veronica Adane Live</div>
-          <h1 id="shopTitle">Counter</h1>
+          <h1 id="managerGreeting">Hello</h1>
+          <div id="shopSubtitle" class="shop-subtitle"></div>
         </div>
-        <div class="seg">
-          <button class="active" data-view="home" type="button">Redeem</button>
-          <button data-view="ledger" type="button">Ledger</button>
-        </div>
+        <span id="creditChip" class="credit-chip tabular">0 ETB</span>
       </div>
 
-      <!-- Redeem View -->
-      <div id="homeView">
-        <div id="homeCard">
-          <!-- Horizontal 2:1 Concert Poster / GIF Card -->
-          <div class="poster-card">
-            <img id="posterImg" alt="Veronica Adane Concert" />
-            <div class="poster-scrim">
-              <div>
-                <div class="poster-kicker">Sponsored Activation</div>
-                <div class="poster-title">Veronica Adane Concert</div>
-              </div>
-              <span class="poster-badge">Free eSIM</span>
-            </div>
-          </div>
-
-          <div id="lockNotice" class="notice notice-warn hidden"></div>
-
-          <!-- Single Redemption Button -->
-          <button id="startClaimBtn" class="claim-launcher" type="button">
+      <div id="homeCard">
+        <div class="poster-card">
+          <img id="posterImg" alt="Veronica Adane Concert" />
+          <div class="poster-scrim">
             <div>
-              <div class="claim-launcher-title">Scan Ticket &amp; Link eSIM</div>
-              <div class="claim-launcher-sub">Verify ticket QR, lock for 15 min, then record new eSIM number</div>
+              <div class="poster-kicker">Sponsored Activation</div>
+              <div class="poster-title">Veronica Adane Concert</div>
             </div>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><path d="M14 14h3v3h-3z"/>
-            </svg>
-          </button>
-
-          <div class="kpis tabular">
-            <div class="kpi"><div class="kpi-label">Available</div><div id="kpiAvail" class="kpi-val">—</div></div>
-            <div class="kpi"><div class="kpi-label">Locked</div><div id="kpiLock" class="kpi-val">—</div></div>
-            <div class="kpi"><div class="kpi-label">Sold</div><div id="kpiSold" class="kpi-val">—</div></div>
-            <div class="kpi"><div class="kpi-label">Credit</div><div id="kpiEtb" class="kpi-val">—</div></div>
+            <span class="poster-badge">Free eSIM</span>
           </div>
         </div>
 
-        <!-- Unified Ticket Verification -> Onboarding -> MSISDN Mapping Sheet -->
-        <div id="claimSheet" class="sheet hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span id="stepBadge" class="step-pill">Step 1 · Verify Ticket</span>
-            <button id="closeClaimBtn" class="btn btn-sm" type="button">Back</button>
+        <div id="lockNotice" class="notice notice-warn hidden"></div>
+
+        <button id="startClaimBtn" class="claim-launcher" type="button">
+          <div>
+            <div class="claim-launcher-title">Scan Ticket &amp; Link eSIM</div>
+            <div class="claim-launcher-sub">Verify ticket QR, lock for 15 min, then record new eSIM number</div>
+          </div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><path d="M14 14h3v3h-3z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="claimSheet" class="sheet hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span id="stepBadge" class="step-pill">Step 1 · Verify Ticket</span>
+          <button id="closeClaimBtn" class="btn btn-sm" type="button">Back</button>
+        </div>
+
+        <div id="claimAlert" class="notice hidden"></div>
+
+        <div id="ticketStage">
+          <div class="field">
+            <label for="ticketInput">Concert ticket QR or code</label>
+            <div class="input-row">
+              <input id="ticketInput" class="input tabular" type="text" autocomplete="off" />
+              <button id="camToggleBtn" class="icon-btn" type="button" aria-label="Scan QR code" title="Scan QR code" style="width:42px;height:42px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><path d="M14 14h3v3h-3z"/>
+                </svg>
+              </button>
+            </div>
           </div>
 
-          <div id="claimAlert" class="notice hidden"></div>
-
-          <!-- Stage 1: Ticket QR / Code + Verify -->
-          <div id="ticketStage">
-            <div class="field">
-              <label for="ticketInput">Concert ticket QR or code</label>
-              <div class="input-row">
-                <input id="ticketInput" class="input tabular" type="text" autocomplete="off" />
-                <button id="camToggleBtn" class="icon-btn" type="button" aria-label="Scan QR code" title="Scan QR code" style="width:42px;height:42px;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><path d="M14 14h3v3h-3z"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <div id="scannerWrap" class="scanner-box hidden">
-              <div id="qrReader"></div>
-            </div>
-
-            <button id="verifyTicketBtn" class="btn btn-green w-full" type="button">Verify &amp; lock ticket (15m)</button>
+          <div id="scannerWrap" class="scanner-box hidden">
+            <div id="qrReader"></div>
           </div>
 
-          <!-- Stage 2: Unlocked after verification -> Enter eSIM MSISDN -->
-          <div id="msisdnStage" class="hidden">
-            <div class="verified-box tabular">
-              <span>Verified: <strong id="verifiedCodeLabel"></strong></span>
-              <button id="resetTicketBtn" class="btn btn-sm" type="button">Change</button>
-            </div>
+          <button id="verifyTicketBtn" class="btn btn-green w-full" type="button">Verify &amp; lock ticket (15m)</button>
+        </div>
 
-            <div class="field">
-              <label for="msisdnInput">Activated eSIM number (MSISDN)</label>
-              <input id="msisdnInput" class="input tabular" type="tel" autocomplete="off" />
-            </div>
-
-            <button id="completeClaimBtn" class="btn btn-green w-full" type="button">Link eSIM &amp; mark sold</button>
+        <div id="msisdnStage" class="hidden">
+          <div class="verified-box tabular">
+            <span>Verified: <strong id="verifiedCodeLabel"></strong></span>
+            <button id="resetTicketBtn" class="btn btn-sm" type="button">Change</button>
           </div>
+
+          <div class="field">
+            <label for="msisdnInput">Activated eSIM number (MSISDN)</label>
+            <input id="msisdnInput" class="input tabular" type="tel" autocomplete="off" />
+          </div>
+
+          <button id="completeClaimBtn" class="btn btn-green w-full" type="button">Link eSIM &amp; mark sold</button>
         </div>
       </div>
 
-      <!-- Ledger View -->
-      <div id="ledgerView" class="hidden">
-        <div class="table-card">
-          <div class="table-top">
-            <span>concert_tickets</span>
-            <button id="refreshBtn" class="btn btn-sm" type="button">Sync</button>
-          </div>
-          <div class="scroll">
-            <table>
-              <thead>
-                <tr><th>Ticket</th><th>Tier</th><th>Status</th><th>MSISDN</th><th>Shop</th></tr>
-              </thead>
-              <tbody id="ticketsBody" class="tabular"></tbody>
-            </table>
-          </div>
+      <!-- Scoped via get_my_activations RPC -->
+      <section class="table-card">
+        <div class="table-top">
+          <div>My activations <span id="myCount" class="table-count tabular">0</span></div>
+          <button id="refreshBtn" class="btn btn-sm" type="button">Refresh</button>
         </div>
-      </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>MSISDN</th>
+                <th>Ticket</th>
+                <th>Tier</th>
+                <th>Activated</th>
+              </tr>
+            </thead>
+            <tbody id="myActivationsBody" class="tabular">
+              <tr><td colspan="4" class="empty-row">No activations recorded on this account yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </section>
   </main>
 
   <script>
-    // =========================================================
-    // CONFIG (Swap CONCERT_POSTER_URL with your GIF or poster)
-    // =========================================================
     const SUPABASE_URL = 'https://uvfyhrmjbbhbkculsdlw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_kjOhLxX70kpx2dwUvR-WqA_a07HPxsN';
-    const CONCERT_POSTER_URL =
-      'data:image/svg+xml;utf8,' +
-      encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#052e16"/>
-            <stop offset="55%" stop-color="#008a45"/>
-            <stop offset="100%" stop-color="#16a34a"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="400" fill="url(#g)"/>
-        <circle cx="640" cy="110" r="150" fill="#ffffff" fill-opacity="0.08"/>
-        <circle cx="140" cy="340" r="120" fill="#86efac" fill-opacity="0.14"/>
-      </svg>`);
+    const CONCERT_POSTER_URL = './poster.jpg';
     const DEMO_OTP = '123456';
 
-    document.getElementById('posterImg').src = CONCERT_POSTER_URL;
+    const posterImg = document.getElementById('posterImg');
+    posterImg.src = CONCERT_POSTER_URL;
+    posterImg.addEventListener('error', () => {
+      posterImg.style.display = 'none';
+    }, { once: true });
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -652,7 +591,6 @@
     };
     const hideAlert = (id) => document.getElementById(id).classList.add('hidden');
 
-    // Theme (icon-only)
     const themeBtn = document.getElementById('themeBtn');
     const moonIcon = document.getElementById('moonIcon');
     const sunIcon = document.getElementById('sunIcon');
@@ -663,7 +601,6 @@
       sunIcon.classList.toggle('hidden', isDark);
     });
 
-    // Camera QR
     async function stopScanner() {
       if (scanner && scanning) {
         try { await scanner.stop(); scanner.clear(); } catch (_) {}
@@ -694,7 +631,6 @@
       }
     });
 
-    // Auth
     document.getElementById('sendOtpBtn').addEventListener('click', async () => {
       hideAlert('loginAlert');
       const phone = normPhone(document.getElementById('managerPhone').value);
@@ -733,14 +669,15 @@
         return setAlert('loginAlert', 'bad', 'Invalid verification code.');
       }
       manager = pendingManager;
-      document.getElementById('shopTitle').textContent = manager.shop_name;
+      document.getElementById('managerGreeting').textContent = `Hello, ${manager.full_name}`;
+      document.getElementById('shopSubtitle').textContent = manager.shop_name;
       const tag = document.getElementById('shopTag');
-      tag.textContent = manager.full_name;
+      tag.textContent = manager.shop_name;
       tag.classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
-      await syncStats();
+      await loadMyActivations();
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -748,6 +685,10 @@
       manager = pendingManager = verifiedTicket = null;
       document.getElementById('managerPhone').value = '';
       document.getElementById('otpInput').value = '';
+      document.getElementById('myActivationsBody').innerHTML =
+        '<tr><td colspan="4" class="empty-row">No activations recorded on this account yet.</td></tr>';
+      document.getElementById('myCount').textContent = '0';
+      document.getElementById('creditChip').textContent = '0 ETB';
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('logoutBtn').classList.add('hidden');
       document.getElementById('shopTag').classList.add('hidden');
@@ -756,19 +697,6 @@
       document.getElementById('loginView').classList.remove('hidden');
     });
 
-    // Tabs
-    document.querySelectorAll('[data-view]').forEach((btn) =>
-      btn.addEventListener('click', async () => {
-        document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const v = btn.dataset.view;
-        document.getElementById('homeView').classList.toggle('hidden', v !== 'home');
-        document.getElementById('ledgerView').classList.toggle('hidden', v !== 'ledger');
-        if (v === 'ledger') await syncStats();
-      })
-    );
-
-    // Unified Redemption Flow
     function setStage(stage) {
       const isMsisdn = stage === 'msisdn';
       document.getElementById('stepBadge').textContent = isMsisdn ? 'Step 2 · Link eSIM' : 'Step 1 · Verify Ticket';
@@ -828,7 +756,6 @@
       document.getElementById('verifiedCodeLabel').textContent = verifiedTicket;
       setStage('msisdn');
       setAlert('claimAlert', 'ok', `${data.message} Complete onboarding on the Safaricom portal, then enter the eSIM number.`);
-      await syncStats();
     });
 
     document.getElementById('completeClaimBtn').addEventListener('click', async () => {
@@ -856,38 +783,43 @@
       document.getElementById('msisdnInput').value = '';
       setStage('ticket');
       setAlert('claimAlert', 'ok', data.message);
-      await syncStats();
+      await loadMyActivations();
     });
 
-    async function syncStats() {
-      const { data } = await sb.from('concert_tickets').select('*').order('ticket_code');
-      const list = data || [];
-      const avail = list.filter((t) => t.status === 'AVAILABLE').length;
-      const lock = list.filter((t) => t.status === 'IN_PROGRESS').length;
-      const sold = list.filter((t) => t.status === 'SOLD').length;
-      const etb = list
-        .filter((t) => t.status === 'SOLD' && manager && t.redeemed_by_phone === manager.phone_number)
-        .reduce((sum, t) => sum + Number(t.reimbursement_etb || 50), 0);
+    async function loadMyActivations() {
+      if (!manager) return;
+      const { data, error } = await sb.rpc('get_my_activations', {
+        p_manager_phone: manager.phone_number,
+      });
 
-      document.getElementById('kpiAvail').textContent = avail;
-      document.getElementById('kpiLock').textContent = lock;
-      document.getElementById('kpiSold').textContent = sold;
-      document.getElementById('kpiEtb').textContent = `${etb} ETB`;
+      if (error) return;
+      const rows = data || [];
+      document.getElementById('myCount').textContent = rows.length;
+      const totalEtb = rows.reduce((sum, r) => sum + Number(r.reimbursement_etb || 50), 0);
+      document.getElementById('creditChip').textContent = `${totalEtb} ETB`;
 
-      document.getElementById('ticketsBody').innerHTML = list
-        .map(
-          (t) => `<tr>
-            <td><strong>${t.ticket_code}</strong></td>
-            <td>${t.ticket_tier}</td>
-            <td><span class="badge b-${t.status}">${t.status}</span></td>
-            <td>${t.msisdn || '—'}</td>
-            <td>${t.redeemed_by_shop || t.locked_by_shop || '—'}</td>
-          </tr>`
-        )
+      const tbody = document.getElementById('myActivationsBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-row">No activations recorded on this account yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((r) => {
+          const when = r.redeemed_at
+            ? new Date(r.redeemed_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : '—';
+          return `<tr>
+            <td><strong>${r.msisdn || '—'}</strong></td>
+            <td>${r.ticket_code}</td>
+            <td>${r.ticket_tier}</td>
+            <td>${when}</td>
+          </tr>`;
+        })
         .join('');
     }
 
-    document.getElementById('refreshBtn').addEventListener('click', syncStats);
+    document.getElementById('refreshBtn').addEventListener('click', loadMyActivations);
   </script>
 </body>
 </html>
