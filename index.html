@@ -764,7 +764,9 @@
         return setAlert('loginAlert', 'bad', 'Invalid verification code.');
       }
       manager = pendingManager;
-      document.getElementById('managerGreeting').textContent = `Hello, ${manager.full_name}`;
+
+      const firstName = (manager.full_name || '').trim().split(/\s+/)[0] || '';
+      document.getElementById('managerGreeting').textContent = firstName ? `Hello, ${firstName}` : 'Hello';
       document.getElementById('shopSubtitle').textContent = manager.shop_name;
       const tag = document.getElementById('shopTag');
       tag.textContent = manager.shop_name;
