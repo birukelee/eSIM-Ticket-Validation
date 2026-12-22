@@ -3,547 +3,530 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Safaricom | Concert eSIM Redemption</title>
+  <title>Safaricom Ops — Concert eSIM</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-subtle: #f0f2f5;
-      --border: #dfe3e8;
-      --text: #111827;
-      --text-muted: #6b7280;
-      --brand: #16a34a;
-      --brand-hover: #15803d;
-      --brand-soft: #dcfce7;
-      --brand-soft-text: #166534;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --danger-soft-text: #991b1b;
-      --warn-soft: #fef3c7;
-      --warn-soft-text: #92400e;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --bg: #fafafa;
+      --panel: #ffffff;
+      --panel-2: #f4f4f5;
+      --line: rgba(24, 24, 27, 0.09);
+      --line-strong: rgba(24, 24, 27, 0.16);
+      --ink: #09090b;
+      --muted: #71717a;
+      --accent: #09090b;
+      --accent-ink: #ffffff;
+      --ok-bg: #ecfdf5;
+      --ok-fg: #047857;
+      --warn-bg: #fffbeb;
+      --warn-fg: #b45309;
+      --bad-bg: #fef2f2;
+      --bad-fg: #b91c1c;
+      --ring: rgba(24, 24, 27, 0.14);
     }
 
     [data-theme="dark"] {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-subtle: #20242e;
-      --border: #2b303c;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --brand: #22c55e;
-      --brand-hover: #16a34a;
-      --brand-soft: rgba(34, 197, 94, 0.14);
-      --brand-soft-text: #86efac;
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --danger-soft-text: #fca5a5;
-      --warn-soft: rgba(245, 158, 11, 0.14);
-      --warn-soft-text: #fcd34d;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --bg: #09090b;
+      --panel: #111114;
+      --panel-2: #18181c;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #fafafa;
+      --accent-ink: #09090b;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-fg: #6ee7b7;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-fg: #fcd34d;
+      --bad-bg: rgba(239, 68, 68, 0.12);
+      --bad-fg: #fca5a5;
+      --ring: rgba(255, 255, 255, 0.16);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 16px;
-      transition: background 0.15s ease, color 0.15s ease;
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
     }
 
-    .app {
-      width: 100%;
-      max-width: 460px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .tabular { font-variant-numeric: tabular-nums; }
 
-    .topbar {
+    /* Top Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-ghost {
-      background: var(--surface-subtle);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover {
-      opacity: 0.85;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .card-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.45;
-      margin-bottom: 16px;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--brand);
-    }
-
-    .btn {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--brand);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--brand-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface-subtle);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .action-stack {
-      display: flex;
-      flex-direction: column;
       gap: 12px;
     }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+    }
+    .meta-pill {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .nav-actions { display: flex; gap: 8px; }
 
-    .big-action {
-      width: 100%;
-      text-align: left;
-      padding: 18px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: border-color 0.15s ease;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--panel-2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; background: var(--accent); }
+
+    /* Container */
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
     }
 
-    .big-action:hover {
-      border-color: var(--brand);
+    /* Auth Sheet */
+    .auth-wrap {
+      max-width: 400px;
+      margin: 48px auto 0;
     }
-
-    .big-action.primary-card {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
-    }
-
-    .big-action.primary-card .action-sub {
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    .action-step {
+    .eyebrow {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      opacity: 0.8;
-      margin-bottom: 4px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+    .lead {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
     }
 
-    .action-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 4px;
+    .sheet {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
     }
 
-    .action-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.4;
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px var(--ring);
     }
 
-    .banner {
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
-
-    .banner-success {
-      background: var(--brand-soft);
-      color: var(--brand-soft-text);
-    }
-
-    .banner-error {
-      background: var(--danger-soft);
-      color: var(--danger-soft-text);
-    }
-
-    .banner-warn {
-      background: var(--warn-soft);
-      color: var(--warn-soft-text);
-    }
-
-    .pill-row {
+    .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
     }
-
-    .pill {
-      padding: 5px 9px;
+    .chip {
       font-size: 12px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
       border-radius: 6px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      color: var(--text);
+      padding: 4px 8px;
       cursor: pointer;
     }
+    .chip:hover { color: var(--ink); border-color: var(--line-strong); }
 
-    .pill:hover {
-      border-color: var(--brand);
-    }
-
-    .scanner-wrap {
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #000;
-    }
-
-    .scanner-controls {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .tab {
-      flex: 1;
-      padding: 8px;
-      text-align: center;
+    .notice {
       font-size: 13px;
-      font-weight: 600;
-      border-radius: 7px;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .notice-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .notice-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .notice-bad { background: var(--bad-bg); color: var(--bad-fg); }
+
+    /* Workspace Header & KPIs */
+    .ws-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+    .seg button {
       border: none;
       background: transparent;
-      color: var(--text-muted);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
       cursor: pointer;
     }
-
-    .tab.active {
-      background: var(--surface-subtle);
-      color: var(--text);
+    .seg button.active {
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
 
-    .table-wrap {
-      overflow-x: auto;
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      overflow: hidden;
+      margin-bottom: 18px;
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
+    .kpi {
+      padding: 14px 16px;
+      border-right: 1px solid var(--line);
     }
+    .kpi:last-child { border-right: none; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 20px; font-weight: 600; margin-top: 4px; letter-spacing: -0.02em; }
 
-    th, td {
+    /* Two-Action Dock */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .action-tile {
       text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.14s ease, transform 0.14s ease;
     }
+    .action-tile:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+    .action-tile.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .action-tile.primary .action-copy { color: color-mix(in srgb, var(--accent-ink) 76%, transparent); }
+    .action-kicker { font-size: 11px; font-weight: 600; opacity: 0.7; }
+    .action-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .action-copy { font-size: 13px; color: var(--muted); line-height: 1.45; }
 
-    th {
-      color: var(--text-muted);
+    /* Scanner & Table */
+    .scanner-box {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #000;
+      margin-bottom: 12px;
+    }
+    .table-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table-top {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
       font-weight: 600;
     }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    th { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
 
-    .status-tag {
+    .badge {
       display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
       font-size: 11px;
       font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
-
-    .st-AVAILABLE { background: var(--brand-soft); color: var(--brand-soft-text); }
-    .st-IN_PROGRESS { background: var(--warn-soft); color: var(--warn-soft-text); }
-    .st-SOLD { background: var(--surface-subtle); color: var(--text-muted); }
+    .b-AVAILABLE { background: var(--ok-bg); color: var(--ok-fg); }
+    .b-IN_PROGRESS { background: var(--warn-bg); color: var(--warn-fg); }
+    .b-SOLD { background: var(--panel-2); color: var(--muted); }
 
     .hidden { display: none !important; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; }
+    .row { display: flex; gap: 8px; align-items: center; }
     .mt-8 { margin-top: 8px; }
-    .mt-12 { margin-top: 12px; }
+    .w-full { width: 100%; }
+
+    @media (max-width: 640px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi:nth-child(2) { border-right: none; }
+      .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid var(--line); }
+      .actions-grid { grid-template-columns: 1fr; }
+      .meta-pill { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div>
-        <div class="brand-title">Safaricom eSIM Portal</div>
-        <div class="brand-sub" id="sessionLabel">Veronica Adane Concert Promo</div>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>Safaricom · Concert eSIM</span>
       </div>
-      <div class="topbar-actions">
-        <button class="btn-ghost" id="themeBtn" type="button">Dark</button>
-        <button class="btn-ghost hidden" id="logoutBtn" type="button">Sign out</button>
-      </div>
-    </div>
-
-    <div id="loginView" class="card">
-      <div class="card-title">Shop Manager Sign In</div>
-      <div class="card-desc">Enter your registered Safaricom shop manager phone number to receive a one-time verification code.</div>
-
-      <div id="loginAlert" class="banner hidden"></div>
-
-      <div id="phoneStep">
-        <div class="field">
-          <label for="managerPhone">Manager Phone Number</label>
-          <input id="managerPhone" type="tel" placeholder="0700112233 or 251700112233" autocomplete="tel" />
-          <div class="pill-row">
-            <button type="button" class="pill" data-fill-phone="0700112233">Demo: 0700112233 (Bole)</button>
-            <button type="button" class="pill" data-fill-phone="0700445566">Demo: 0700445566 (Piassa)</button>
-            <button type="button" class="pill" data-fill-phone="0799999999">Invalid Number</button>
-          </div>
-        </div>
-        <button id="sendOtpBtn" class="btn btn-primary" type="button">Send OTP</button>
-      </div>
-
-      <div id="otpStep" class="hidden">
-        <div class="banner banner-success" id="otpSentBanner"></div>
-        <div class="field">
-          <label for="otpInput">6-Digit OTP (Demo Code: 123456)</label>
-          <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
-        </div>
-        <button id="verifyOtpBtn" class="btn btn-primary" type="button">Verify &amp; Continue</button>
-        <button id="backToPhoneBtn" class="btn btn-secondary mt-8" type="button">Change Phone Number</button>
+      <div class="nav-actions">
+        <span id="sessionPill" class="meta-pill hidden"></span>
+        <button id="themeBtn" class="btn btn-sm" type="button">Dark</button>
+        <button id="logoutBtn" class="btn btn-sm hidden" type="button">Sign out</button>
       </div>
     </div>
+  </header>
 
-    <div id="mainView" class="hidden">
-      <div class="tabs">
-        <button class="tab active" data-tab="counter" type="button">Counter Actions</button>
-        <button class="tab" data-tab="ledger" type="button">Live Database</button>
-      </div>
+  <main class="shell">
+    <!-- Auth -->
+    <section id="loginView" class="auth-wrap">
+      <div class="eyebrow">Veronica Adane Activation</div>
+      <h1>Manager sign in</h1>
+      <p class="lead">Verify your shop manager number to access QR ticket validation and eSIM mapping.</p>
 
-      <div id="counterTab" class="mt-12">
-        <div id="homeMenu" class="action-stack">
-          <div id="activeLockNotice" class="banner banner-warn hidden"></div>
+      <div class="sheet">
+        <div id="loginAlert" class="notice hidden"></div>
 
-          <button id="openVerifyBtn" class="big-action primary-card" type="button">
-            <div class="action-step">Button 1</div>
-            <div class="action-title">Verify Concert Ticket QR</div>
-            <div class="action-sub">Scan the customer's concert ticket to check validity and reserve it for 15 minutes before eSIM onboarding.</div>
-          </button>
-
-          <button id="openClaimBtn" class="big-action" type="button">
-            <div class="action-step">Button 2</div>
-            <div class="action-title">Link New eSIM &amp; Mark Sold</div>
-            <div class="action-sub">Re-verify ticket QR and enter the newly activated eSIM MSISDN to complete redemption and log 50 ETB reimbursement.</div>
-          </button>
-        </div>
-
-        <div id="verifyPanel" class="card hidden">
-          <div class="row-between" style="margin-bottom: 12px;">
-            <div class="card-title" style="margin:0;">1. Verify Concert Ticket</div>
-            <button class="btn-ghost" data-back-home type="button">Back</button>
-          </div>
-          <div class="card-desc">Scan the QR code on the concert ticket or enter the ticket serial below.</div>
-
-          <div id="verifyAlert" class="banner hidden"></div>
-
-          <div class="scanner-controls">
-            <button id="startVerifyCamBtn" class="btn btn-secondary" type="button">Open Camera Scanner</button>
-            <button id="stopVerifyCamBtn" class="btn btn-secondary hidden" type="button">Stop Camera</button>
-          </div>
-          <div id="verifyReaderWrap" class="scanner-wrap hidden">
-            <div id="verifyReader"></div>
-          </div>
-
+        <div id="phoneStep">
           <div class="field">
-            <label for="verifyTicketInput">Ticket Code</label>
-            <input id="verifyTicketInput" type="text" placeholder="e.g. VA-2026-001" />
-            <div class="pill-row">
-              <button type="button" class="pill" data-fill-verify="VA-2026-001">VA-2026-001 (Valid)</button>
-              <button type="button" class="pill" data-fill-verify="VA-2026-005">VA-2026-005 (Sold)</button>
-              <button type="button" class="pill" data-fill-verify="FAKE-999">FAKE-999</button>
+            <label for="managerPhone">Phone number</label>
+            <input id="managerPhone" class="input tabular" type="tel" placeholder="0700112233" autocomplete="tel" />
+            <div class="chips">
+              <button type="button" class="chip" data-phone="0700112233">Bole · 0700112233</button>
+              <button type="button" class="chip" data-phone="0700445566">Piassa · 0700445566</button>
+              <button type="button" class="chip" data-phone="0799999999">Unlisted</button>
             </div>
           </div>
-
-          <button id="submitVerifyBtn" class="btn btn-primary" type="button">Check Ticket Validity</button>
+          <button id="sendOtpBtn" class="btn btn-primary w-full" type="button">Continue with OTP</button>
         </div>
 
-        <div id="claimPanel" class="card hidden">
-          <div class="row-between" style="margin-bottom: 12px;">
-            <div class="card-title" style="margin:0;">2. Link New eSIM Number</div>
-            <button class="btn-ghost" data-back-home type="button">Back</button>
-          </div>
-          <div class="card-desc">Confirm the concert ticket and enter the new eSIM MSISDN issued on the self-onboarding portal.</div>
-
-          <div id="claimAlert" class="banner hidden"></div>
-
-          <div class="scanner-controls">
-            <button id="startClaimCamBtn" class="btn btn-secondary" type="button">Scan Ticket QR</button>
-            <button id="stopClaimCamBtn" class="btn btn-secondary hidden" type="button">Stop Camera</button>
-          </div>
-          <div id="claimReaderWrap" class="scanner-wrap hidden">
-            <div id="claimReader"></div>
-          </div>
-
+        <div id="otpStep" class="hidden">
+          <div id="otpNotice" class="notice notice-ok"></div>
           <div class="field">
-            <label for="claimTicketInput">Concert Ticket Code</label>
-            <input id="claimTicketInput" type="text" placeholder="e.g. VA-2026-001" />
+            <label for="otpInput">Verification code (demo: 123456)</label>
+            <input id="otpInput" class="input tabular" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
           </div>
+          <button id="verifyOtpBtn" class="btn btn-primary w-full" type="button">Verify &amp; open workspace</button>
+          <button id="backPhoneBtn" class="btn w-full mt-8" type="button">Use another number</button>
+        </div>
+      </div>
+    </section>
 
+    <!-- Workspace -->
+    <section id="appView" class="hidden">
+      <div class="ws-head">
+        <div>
+          <div class="eyebrow">Counter console</div>
+          <h1 id="shopHeading">Shop operations</h1>
+        </div>
+        <div class="seg">
+          <button class="active" data-view="counter" type="button">Redemption</button>
+          <button data-view="ledger" type="button">Ledger</button>
+        </div>
+      </div>
+
+      <div class="kpis tabular">
+        <div class="kpi"><div class="kpi-label">Available</div><div id="kpiAvail" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Locked</div><div id="kpiLock" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Redeemed</div><div id="kpiSold" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Reimbursement</div><div id="kpiEtb" class="kpi-val">—</div></div>
+      </div>
+
+      <div id="counterView">
+        <div id="lockBanner" class="notice notice-warn hidden"></div>
+
+        <div id="dock" class="actions-grid">
+          <button id="openVerify" class="action-tile primary" type="button">
+            <span class="action-kicker">01 · PRE-CHECK</span>
+            <span class="action-name">Verify ticket QR</span>
+            <span class="action-copy">Confirm ticket validity and hold a 15-minute lock before onboarding.</span>
+          </button>
+          <button id="openClaim" class="action-tile" type="button">
+            <span class="action-kicker">02 · SETTLEMENT</span>
+            <span class="action-name">Link eSIM &amp; mark sold</span>
+            <span class="action-copy">Re-verify ticket, validate new eSIM MSISDN, and queue 50 ETB credit.</span>
+          </button>
+        </div>
+
+        <!-- Step 1 Sheet -->
+        <div id="verifySheet" class="sheet hidden">
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <strong>Verify concert ticket</strong>
+            <button class="btn btn-sm" data-close-sheet type="button">Close</button>
+          </div>
+          <div id="verifyAlert" class="notice hidden"></div>
+          <div class="row" style="margin-bottom:10px;">
+            <button id="vCamStart" class="btn btn-sm" type="button">Scan QR</button>
+            <button id="vCamStop" class="btn btn-sm hidden" type="button">Stop camera</button>
+          </div>
+          <div id="vScannerWrap" class="scanner-box hidden"><div id="vScanner"></div></div>
           <div class="field">
-            <label for="claimMsisdnInput">New Customer eSIM Number (MSISDN)</label>
-            <input id="claimMsisdnInput" type="tel" placeholder="0711000001 or 251711000001" />
-            <div class="pill-row">
-              <button type="button" class="pill" data-fill-msisdn="0711000001">0711000001 (Valid eSIM)</button>
-              <button type="button" class="pill" data-fill-msisdn="0711000002">0711000002 (Valid eSIM)</button>
-              <button type="button" class="pill" data-fill-msisdn="0711000004">0711000004 (Physical SIM)</button>
+            <label for="vTicket">Ticket code</label>
+            <input id="vTicket" class="input tabular" type="text" placeholder="VA-2026-001" />
+            <div class="chips">
+              <button type="button" class="chip" data-vt="VA-2026-001">VA-2026-001</button>
+              <button type="button" class="chip" data-vt="VA-2026-005">VA-2026-005 (Sold)</button>
+              <button type="button" class="chip" data-vt="FAKE-999">FAKE-999</button>
             </div>
           </div>
+          <button id="vSubmit" class="btn btn-primary w-full" type="button">Verify &amp; lock (15m)</button>
+        </div>
 
-          <button id="submitClaimBtn" class="btn btn-primary" type="button">Validate eSIM &amp; Mark Ticket Sold</button>
+        <!-- Step 2 Sheet -->
+        <div id="claimSheet" class="sheet hidden">
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <strong>Link eSIM &amp; mark sold</strong>
+            <button class="btn btn-sm" data-close-sheet type="button">Close</button>
+          </div>
+          <div id="claimAlert" class="notice hidden"></div>
+          <div class="row" style="margin-bottom:10px;">
+            <button id="cCamStart" class="btn btn-sm" type="button">Scan QR</button>
+            <button id="cCamStop" class="btn btn-sm hidden" type="button">Stop camera</button>
+          </div>
+          <div id="cScannerWrap" class="scanner-box hidden"><div id="cScanner"></div></div>
+          <div class="field">
+            <label for="cTicket">Ticket code</label>
+            <input id="cTicket" class="input tabular" type="text" placeholder="VA-2026-001" />
+          </div>
+          <div class="field">
+            <label for="cMsisdn">Activated eSIM MSISDN</label>
+            <input id="cMsisdn" class="input tabular" type="tel" placeholder="0711000001" />
+            <div class="chips">
+              <button type="button" class="chip" data-ms="0711000001">0711000001 (eSIM)</button>
+              <button type="button" class="chip" data-ms="0711000002">0711000002 (eSIM)</button>
+              <button type="button" class="chip" data-ms="0711000004">0711000004 (Physical)</button>
+            </div>
+          </div>
+          <button id="cSubmit" class="btn btn-primary w-full" type="button">Validate &amp; complete redemption</button>
         </div>
       </div>
 
-      <div id="ledgerTab" class="card mt-12 hidden">
-        <div class="row-between" style="margin-bottom: 12px;">
-          <div class="card-title" style="margin:0;">Supabase Live Tables</div>
-          <button id="refreshLedgerBtn" class="btn-ghost" type="button">Refresh</button>
-        </div>
-        <div class="card-desc">Live view of <code>concert_tickets</code> and <code>activated_msisdns</code> for management walkthroughs.</div>
-
-        <label>Concert Tickets</label>
-        <div class="table-wrap" style="margin-bottom: 18px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Ticket</th>
-                <th>Status</th>
-                <th>Mapped MSISDN</th>
-                <th>Shop</th>
-              </tr>
-            </thead>
-            <tbody id="ticketsTableBody"></tbody>
-          </table>
+      <div id="ledgerView" class="hidden">
+        <div class="table-card" style="margin-bottom:16px;">
+          <div class="table-top">
+            <span>concert_tickets</span>
+            <button id="refreshBtn" class="btn btn-sm" type="button">Sync</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr><th>Ticket</th><th>Tier</th><th>Status</th><th>MSISDN</th><th>Shop</th></tr>
+              </thead>
+              <tbody id="ticketsBody" class="tabular"></tbody>
+            </table>
+          </div>
         </div>
 
-        <label>Activated MSISDNs (BSS Feed)</label>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>MSISDN</th>
-                <th>SIM Type</th>
-                <th>Registered</th>
-              </tr>
-            </thead>
-            <tbody id="msisdnsTableBody"></tbody>
-          </table>
+        <div class="table-card">
+          <div class="table-top"><span>activated_msisdns</span></div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr><th>MSISDN</th><th>Type</th><th>Registered</th></tr>
+              </thead>
+              <tbody id="msisdnsBody" class="tabular"></tbody>
+            </table>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
     const SUPABASE_URL = 'https://uvfyhrmjbbhbkculsdlw.supabase.co';
@@ -552,341 +535,266 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let currentManager = null;
+    let manager = null;
     let pendingManager = null;
-    let activeLockedTicket = null;
-    let activeScanner = null;
+    let lockedTicket = null;
+    let scanner = null;
 
-    function normalizePhone(raw) {
-      const digits = (raw || '').replace(/\D/g, '');
-      if (digits.startsWith('07') && digits.length === 10) return '251' + digits.slice(1);
-      if (digits.startsWith('7') && digits.length === 9) return '251' + digits;
-      return digits;
-    }
+    const normPhone = (v) => {
+      const d = (v || '').replace(/\D/g, '');
+      if (d.startsWith('07') && d.length === 10) return '251' + d.slice(1);
+      if (d.startsWith('7') && d.length === 9) return '251' + d;
+      return d;
+    };
 
-    function showAlert(elId, type, text) {
-      const el = document.getElementById(elId);
-      el.className = `banner banner-${type}`;
-      el.textContent = text;
+    const alertBox = (id, kind, msg) => {
+      const el = document.getElementById(id);
+      el.className = `notice notice-${kind}`;
+      el.textContent = msg;
       el.classList.remove('hidden');
-    }
+    };
+    const clearAlert = (id) => document.getElementById(id).classList.add('hidden');
 
-    function hideAlert(elId) {
-      document.getElementById(elId).classList.add('hidden');
-    }
-
-    async function stopCamera() {
-      if (activeScanner) {
-        try {
-          await activeScanner.stop();
-          activeScanner.clear();
-        } catch (_) {}
-        activeScanner = null;
+    async function stopQr() {
+      if (scanner) {
+        try { await scanner.stop(); scanner.clear(); } catch (_) {}
+        scanner = null;
       }
-      document.getElementById('verifyReaderWrap').classList.add('hidden');
-      document.getElementById('claimReaderWrap').classList.add('hidden');
-      document.getElementById('stopVerifyCamBtn').classList.add('hidden');
-      document.getElementById('stopClaimCamBtn').classList.add('hidden');
+      ['vScannerWrap', 'cScannerWrap', 'vCamStop', 'cCamStop'].forEach((id) =>
+        document.getElementById(id).classList.add('hidden')
+      );
     }
 
-    async function startCamera(readerId, wrapId, stopBtnId, targetInputId) {
-      await stopCamera();
+    async function startQr(boxId, wrapId, stopId, inputId) {
+      await stopQr();
       document.getElementById(wrapId).classList.remove('hidden');
-      document.getElementById(stopBtnId).classList.remove('hidden');
-
-      const qr = new Html5Qrcode(readerId);
-      activeScanner = qr;
-
+      document.getElementById(stopId).classList.remove('hidden');
+      const qr = new Html5Qrcode(boxId);
+      scanner = qr;
       try {
         await qr.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 220, height: 220 } },
-          async (decodedText) => {
-            document.getElementById(targetInputId).value = decodedText.trim().toUpperCase();
-            await stopCamera();
+          async (text) => {
+            document.getElementById(inputId).value = text.trim().toUpperCase();
+            await stopQr();
           }
         );
-      } catch (err) {
-        await stopCamera();
-        alert('Camera unavailable or permission denied. You can type or tap a demo ticket code below.');
+      } catch (_) {
+        await stopQr();
+        alert('Camera unavailable. Enter or select a ticket code.');
       }
     }
 
+    // Theme
     const themeBtn = document.getElementById('themeBtn');
     themeBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-      themeBtn.textContent = isDark ? 'Dark' : 'Light';
+      const dark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+      themeBtn.textContent = dark ? 'Dark' : 'Light';
     });
 
-    document.querySelectorAll('[data-fill-phone]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.getElementById('managerPhone').value = btn.dataset.fillPhone;
-      });
-    });
+    // Login
+    document.querySelectorAll('[data-phone]').forEach((b) =>
+      b.addEventListener('click', () => (document.getElementById('managerPhone').value = b.dataset.phone))
+    );
 
     document.getElementById('sendOtpBtn').addEventListener('click', async () => {
-      hideAlert('loginAlert');
-      const phone = normalizePhone(document.getElementById('managerPhone').value);
+      clearAlert('loginAlert');
+      const phone = normPhone(document.getElementById('managerPhone').value);
       if (phone.length !== 12 || !phone.startsWith('2517')) {
-        showAlert('loginAlert', 'error', 'Enter a valid Safaricom number (e.g. 0700112233).');
-        return;
+        return alertBox('loginAlert', 'bad', 'Enter a valid 07XXXXXXXX or 2517XXXXXXXX number.');
       }
-
       const btn = document.getElementById('sendOtpBtn');
       btn.disabled = true;
-      btn.textContent = 'Checking eligibility...';
-
       const { data, error } = await sb
         .from('shop_managers')
         .select('*')
         .eq('phone_number', phone)
         .eq('is_active', true)
         .maybeSingle();
-
       btn.disabled = false;
-      btn.textContent = 'Send OTP';
 
-      if (error) {
-        showAlert('loginAlert', 'error', 'Database error: ' + error.message);
-        return;
-      }
-
-      if (!data) {
-        showAlert('loginAlert', 'error', 'Not eligible: This phone number is not registered as an active Safaricom shop manager.');
-        return;
-      }
+      if (error) return alertBox('loginAlert', 'bad', 'Database error: ' + error.message);
+      if (!data) return alertBox('loginAlert', 'bad', 'Not eligible for eSIM redemption portal.');
 
       pendingManager = data;
       document.getElementById('phoneStep').classList.add('hidden');
       document.getElementById('otpStep').classList.remove('hidden');
-      document.getElementById('otpSentBanner').textContent =
-        `OTP sent to ${data.phone_number} (${data.shop_name}). Use demo code ${DEMO_OTP}.`;
+      document.getElementById('otpNotice').textContent = `Code dispatched to ${data.phone_number} (${data.shop_name}).`;
       document.getElementById('otpInput').value = DEMO_OTP;
     });
 
-    document.getElementById('backToPhoneBtn').addEventListener('click', () => {
+    document.getElementById('backPhoneBtn').addEventListener('click', () => {
       pendingManager = null;
-      hideAlert('loginAlert');
+      clearAlert('loginAlert');
       document.getElementById('otpStep').classList.add('hidden');
       document.getElementById('phoneStep').classList.remove('hidden');
     });
 
-    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
-      hideAlert('loginAlert');
-      const code = document.getElementById('otpInput').value.trim();
-      if (code !== DEMO_OTP) {
-        showAlert('loginAlert', 'error', 'Invalid OTP. Enter 123456 for the demo.');
-        return;
+    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+      if (document.getElementById('otpInput').value.trim() !== DEMO_OTP) {
+        return alertBox('loginAlert', 'bad', 'Invalid OTP. Use 123456 for demo.');
       }
-
-      currentManager = pendingManager;
-      document.getElementById('sessionLabel').textContent =
-        `${currentManager.shop_name} • ${currentManager.full_name}`;
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('mainView').classList.remove('hidden');
+      manager = pendingManager;
+      document.getElementById('shopHeading').textContent = manager.shop_name;
+      const pill = document.getElementById('sessionPill');
+      pill.textContent = `${manager.full_name} · ${manager.phone_number}`;
+      pill.classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
-      loadLedger();
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      await syncLedger();
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await stopCamera();
-      currentManager = null;
-      pendingManager = null;
-      activeLockedTicket = null;
-      document.getElementById('mainView').classList.add('hidden');
+      await stopQr();
+      manager = pendingManager = lockedTicket = null;
+      document.getElementById('appView').classList.add('hidden');
       document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('sessionPill').classList.add('hidden');
       document.getElementById('otpStep').classList.add('hidden');
       document.getElementById('phoneStep').classList.remove('hidden');
       document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('sessionLabel').textContent = 'Veronica Adane Concert Promo';
     });
 
-    function showHomeMenu() {
-      stopCamera();
-      document.getElementById('verifyPanel').classList.add('hidden');
-      document.getElementById('claimPanel').classList.add('hidden');
-      document.getElementById('homeMenu').classList.remove('hidden');
+    // Views & sheets
+    document.querySelectorAll('[data-view]').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = btn.dataset.view;
+        document.getElementById('counterView').classList.toggle('hidden', v !== 'counter');
+        document.getElementById('ledgerView').classList.toggle('hidden', v !== 'ledger');
+        if (v === 'ledger') await syncLedger();
+      })
+    );
 
-      const lockNotice = document.getElementById('activeLockNotice');
-      if (activeLockedTicket) {
-        lockNotice.textContent =
-          `Active 15-min reservation: Ticket ${activeLockedTicket} is locked for your shop. Complete onboarding on the eSIM portal, then open Button 2.`;
-        lockNotice.classList.remove('hidden');
+    const closeSheets = async () => {
+      await stopQr();
+      document.getElementById('verifySheet').classList.add('hidden');
+      document.getElementById('claimSheet').classList.add('hidden');
+      document.getElementById('dock').classList.remove('hidden');
+      const lb = document.getElementById('lockBanner');
+      if (lockedTicket) {
+        lb.textContent = `Hold active: ${lockedTicket} reserved for ${manager.shop_name} (15 min).`;
+        lb.classList.remove('hidden');
       } else {
-        lockNotice.classList.add('hidden');
+        lb.classList.add('hidden');
       }
-    }
+    };
 
-    document.getElementById('openVerifyBtn').addEventListener('click', () => {
-      hideAlert('verifyAlert');
-      document.getElementById('homeMenu').classList.add('hidden');
-      document.getElementById('verifyPanel').classList.remove('hidden');
+    document.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', closeSheets));
+
+    document.getElementById('openVerify').addEventListener('click', () => {
+      clearAlert('verifyAlert');
+      document.getElementById('dock').classList.add('hidden');
+      document.getElementById('verifySheet').classList.remove('hidden');
     });
 
-    document.getElementById('openClaimBtn').addEventListener('click', () => {
-      hideAlert('claimAlert');
-      if (activeLockedTicket && !document.getElementById('claimTicketInput').value) {
-        document.getElementById('claimTicketInput').value = activeLockedTicket;
+    document.getElementById('openClaim').addEventListener('click', () => {
+      clearAlert('claimAlert');
+      if (lockedTicket && !document.getElementById('cTicket').value) {
+        document.getElementById('cTicket').value = lockedTicket;
       }
-      document.getElementById('homeMenu').classList.add('hidden');
-      document.getElementById('claimPanel').classList.remove('hidden');
+      document.getElementById('dock').classList.add('hidden');
+      document.getElementById('claimSheet').classList.remove('hidden');
     });
 
-    document.querySelectorAll('[data-back-home]').forEach((btn) => {
-      btn.addEventListener('click', showHomeMenu);
-    });
+    // Step 1
+    document.getElementById('vCamStart').addEventListener('click', () => startQr('vScanner', 'vScannerWrap', 'vCamStop', 'vTicket'));
+    document.getElementById('vCamStop').addEventListener('click', stopQr);
+    document.querySelectorAll('[data-vt]').forEach((b) =>
+      b.addEventListener('click', () => (document.getElementById('vTicket').value = b.dataset.vt))
+    );
 
-    document.querySelectorAll('.tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-        const target = tab.dataset.tab;
-        document.getElementById('counterTab').classList.toggle('hidden', target !== 'counter');
-        document.getElementById('ledgerTab').classList.toggle('hidden', target !== 'ledger');
-        if (target === 'ledger') loadLedger();
-      });
-    });
-
-    document.getElementById('startVerifyCamBtn').addEventListener('click', () => {
-      startCamera('verifyReader', 'verifyReaderWrap', 'stopVerifyCamBtn', 'verifyTicketInput');
-    });
-    document.getElementById('stopVerifyCamBtn').addEventListener('click', stopCamera);
-
-    document.querySelectorAll('[data-fill-verify]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.getElementById('verifyTicketInput').value = btn.dataset.fillVerify;
-      });
-    });
-
-    document.getElementById('submitVerifyBtn').addEventListener('click', async () => {
-      hideAlert('verifyAlert');
-      const ticketCode = document.getElementById('verifyTicketInput').value.trim().toUpperCase();
-      if (!ticketCode) {
-        showAlert('verifyAlert', 'error', 'Scan or enter a concert ticket code first.');
-        return;
-      }
-
-      const btn = document.getElementById('submitVerifyBtn');
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-
+    document.getElementById('vSubmit').addEventListener('click', async () => {
+      clearAlert('verifyAlert');
+      const code = document.getElementById('vTicket').value.trim().toUpperCase();
+      if (!code) return alertBox('verifyAlert', 'bad', 'Enter or scan a ticket code.');
       const { data, error } = await sb.rpc('verify_and_lock_ticket', {
-        p_ticket_code: ticketCode,
-        p_manager_phone: currentManager.phone_number,
+        p_ticket_code: code,
+        p_manager_phone: manager.phone_number,
       });
-
-      btn.disabled = false;
-      btn.textContent = 'Check Ticket Validity';
-
-      if (error) {
-        showAlert('verifyAlert', 'error', 'RPC Error: ' + error.message);
-        return;
-      }
-
-      if (!data.ok) {
-        showAlert('verifyAlert', 'error', data.message);
-        return;
-      }
-
-      activeLockedTicket = data.ticket_code;
-      document.getElementById('claimTicketInput').value = data.ticket_code;
-      showAlert(
-        'verifyAlert',
-        'success',
-        `${data.message} Tier: ${data.ticket_tier}. Proceed to eSIM self-onboarding, then return to Button 2.`
-      );
+      if (error) return alertBox('verifyAlert', 'bad', error.message);
+      if (!data.ok) return alertBox('verifyAlert', 'bad', data.message);
+      lockedTicket = data.ticket_code;
+      document.getElementById('cTicket').value = data.ticket_code;
+      alertBox('verifyAlert', 'ok', `${data.message} (${data.ticket_tier})`);
+      await syncLedger();
     });
 
-    document.getElementById('startClaimCamBtn').addEventListener('click', () => {
-      startCamera('claimReader', 'claimReaderWrap', 'stopClaimCamBtn', 'claimTicketInput');
-    });
-    document.getElementById('stopClaimCamBtn').addEventListener('click', stopCamera);
+    // Step 2
+    document.getElementById('cCamStart').addEventListener('click', () => startQr('cScanner', 'cScannerWrap', 'cCamStop', 'cTicket'));
+    document.getElementById('cCamStop').addEventListener('click', stopQr);
+    document.querySelectorAll('[data-ms]').forEach((b) =>
+      b.addEventListener('click', () => (document.getElementById('cMsisdn').value = b.dataset.ms))
+    );
 
-    document.querySelectorAll('[data-fill-msisdn]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.getElementById('claimMsisdnInput').value = btn.dataset.fillMsisdn;
-      });
-    });
-
-    document.getElementById('submitClaimBtn').addEventListener('click', async () => {
-      hideAlert('claimAlert');
-      const ticketCode = document.getElementById('claimTicketInput').value.trim().toUpperCase();
-      const msisdn = normalizePhone(document.getElementById('claimMsisdnInput').value);
-
-      if (!ticketCode) {
-        showAlert('claimAlert', 'error', 'Scan or enter the concert ticket code.');
-        return;
-      }
+    document.getElementById('cSubmit').addEventListener('click', async () => {
+      clearAlert('claimAlert');
+      const code = document.getElementById('cTicket').value.trim().toUpperCase();
+      const msisdn = normPhone(document.getElementById('cMsisdn').value);
+      if (!code) return alertBox('claimAlert', 'bad', 'Enter or scan the ticket code.');
       if (msisdn.length !== 12 || !msisdn.startsWith('2517')) {
-        showAlert('claimAlert', 'error', 'Enter a valid Safaricom MSISDN (e.g. 0711000001).');
-        return;
+        return alertBox('claimAlert', 'bad', 'Enter a valid MSISDN.');
       }
-
-      const btn = document.getElementById('submitClaimBtn');
-      btn.disabled = true;
-      btn.textContent = 'Validating & Saving...';
-
       const { data, error } = await sb.rpc('claim_ticket_esim', {
-        p_ticket_code: ticketCode,
+        p_ticket_code: code,
         p_msisdn: msisdn,
-        p_manager_phone: currentManager.phone_number,
+        p_manager_phone: manager.phone_number,
       });
-
-      btn.disabled = false;
-      btn.textContent = 'Validate eSIM & Mark Ticket Sold';
-
-      if (error) {
-        showAlert('claimAlert', 'error', 'RPC Error: ' + error.message);
-        return;
-      }
-
-      if (!data.ok) {
-        showAlert('claimAlert', 'error', data.message);
-        return;
-      }
-
-      if (activeLockedTicket === data.ticket_code) {
-        activeLockedTicket = null;
-      }
-      document.getElementById('claimTicketInput').value = '';
-      document.getElementById('claimMsisdnInput').value = '';
-      showAlert('claimAlert', 'success', data.message);
+      if (error) return alertBox('claimAlert', 'bad', error.message);
+      if (!data.ok) return alertBox('claimAlert', 'bad', data.message);
+      if (lockedTicket === data.ticket_code) lockedTicket = null;
+      document.getElementById('cTicket').value = '';
+      document.getElementById('cMsisdn').value = '';
+      alertBox('claimAlert', 'ok', data.message);
+      await syncLedger();
     });
 
-    async function loadLedger() {
+    async function syncLedger() {
       const [{ data: tickets }, { data: msisdns }] = await Promise.all([
-        sb.from('concert_tickets').select('*').order('ticket_code', { ascending: true }),
+        sb.from('concert_tickets').select('*').order('ticket_code'),
         sb.from('activated_msisdns').select('*').order('registration_date', { ascending: false }),
       ]);
+      const list = tickets || [];
+      const avail = list.filter((t) => t.status === 'AVAILABLE').length;
+      const lock = list.filter((t) => t.status === 'IN_PROGRESS').length;
+      const sold = list.filter((t) => t.status === 'SOLD').length;
+      const etb = list
+        .filter((t) => t.status === 'SOLD' && manager && t.redeemed_by_phone === manager.phone_number)
+        .reduce((sum, t) => sum + Number(t.reimbursement_etb || 50), 0);
 
-      const tBody = document.getElementById('ticketsTableBody');
-      tBody.innerHTML = (tickets || [])
+      document.getElementById('kpiAvail').textContent = avail;
+      document.getElementById('kpiLock').textContent = lock;
+      document.getElementById('kpiSold').textContent = sold;
+      document.getElementById('kpiEtb').textContent = `${etb} ETB`;
+
+      document.getElementById('ticketsBody').innerHTML = list
         .map(
-          (t) => `
-          <tr>
-            <td><strong>${t.ticket_code}</strong><br><span style="color:var(--text-muted)">${t.ticket_tier}</span></td>
-            <td><span class="status-tag st-${t.status}">${t.status}</span></td>
+          (t) => `<tr>
+            <td><strong>${t.ticket_code}</strong></td>
+            <td>${t.ticket_tier}</td>
+            <td><span class="badge b-${t.status}">${t.status}</span></td>
             <td>${t.msisdn || '—'}</td>
             <td>${t.redeemed_by_shop || t.locked_by_shop || '—'}</td>
           </tr>`
         )
         .join('');
 
-      const mBody = document.getElementById('msisdnsTableBody');
-      mBody.innerHTML = (msisdns || [])
+      document.getElementById('msisdnsBody').innerHTML = (msisdns || [])
         .map(
-          (m) => `
-          <tr>
+          (m) => `<tr>
             <td><strong>${m.msisdn}</strong></td>
             <td>${m.sim_type}</td>
-            <td>${new Date(m.registration_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+            <td>${new Date(m.registration_date).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
           </tr>`
         )
         .join('');
     }
 
-    document.getElementById('refreshLedgerBtn').addEventListener('click', loadLedger);
+    document.getElementById('refreshBtn').addEventListener('click', syncLedger);
   </script>
 </body>
 </html>
