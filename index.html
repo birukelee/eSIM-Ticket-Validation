@@ -88,7 +88,14 @@
       font-weight: 650;
       letter-spacing: -0.015em;
     }
-    .brand-mark {
+    .brand-logo {
+      height: 26px;
+      width: auto;
+      max-width: 132px;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-fallback {
       width: 10px;
       height: 10px;
       border-radius: 999px;
@@ -400,8 +407,9 @@
   <header class="nav">
     <div class="nav-inner">
       <div class="brand">
-        <span class="brand-mark"></span>
-        <span>Safaricom · eSIM</span>
+        <span id="brandFallback" class="brand-fallback" aria-hidden="true"></span>
+        <img id="brandLogo" class="brand-logo hidden" alt="Safaricom" />
+        <span>eSIM</span>
       </div>
       <div class="nav-right">
         <span id="shopTag" class="shop-tag hidden"></span>
@@ -559,7 +567,9 @@
   <script>
     const SUPABASE_URL = 'https://uvfyhrmjbbhbkculsdlw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_kjOhLxX70kpx2dwUvR-WqA_a07HPxsN';
-    const CONCERT_POSTER_URL = './92FFD014-CE44-438C-9456-B5C91C96214D.png';
+    const CONCERT_POSTER_URL = './poster.jpg';
+    const LOGO_LIGHT_URL = './logo_light.png';
+    const LOGO_DARK_URL = './logo_dark.png';
     const DEMO_OTP = '123456';
 
     const posterImg = document.getElementById('posterImg');
@@ -567,6 +577,34 @@
     posterImg.addEventListener('error', () => {
       posterImg.style.display = 'none';
     }, { once: true });
+
+    const brandLogo = document.getElementById('brandLogo');
+    const brandFallback = document.getElementById('brandFallback');
+    brandLogo.addEventListener('load', () => {
+      brandLogo.classList.remove('hidden');
+      brandFallback.classList.add('hidden');
+    });
+    brandLogo.addEventListener('error', () => {
+      brandLogo.classList.add('hidden');
+      brandFallback.classList.remove('hidden');
+    });
+
+    const themeBtn = document.getElementById('themeBtn');
+    const moonIcon = document.getElementById('moonIcon');
+    const sunIcon = document.getElementById('sunIcon');
+
+    function applyTheme(isDark) {
+      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      moonIcon.classList.toggle('hidden', isDark);
+      sunIcon.classList.toggle('hidden', !isDark);
+      brandLogo.src = isDark ? LOGO_DARK_URL : LOGO_LIGHT_URL;
+    }
+
+    applyTheme(false);
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      applyTheme(!isDark);
+    });
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -590,16 +628,6 @@
       el.classList.remove('hidden');
     };
     const hideAlert = (id) => document.getElementById(id).classList.add('hidden');
-
-    const themeBtn = document.getElementById('themeBtn');
-    const moonIcon = document.getElementById('moonIcon');
-    const sunIcon = document.getElementById('sunIcon');
-    themeBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.dataset.theme === 'dark';
-      document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
-      moonIcon.classList.toggle('hidden', !isDark);
-      sunIcon.classList.toggle('hidden', isDark);
-    });
 
     async function stopScanner() {
       if (scanner && scanning) {
