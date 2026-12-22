@@ -59,6 +59,16 @@
       min-height: 100dvh;
     }
 
+    body.is-login .nav { display: none; }
+    body.is-login .shell {
+      max-width: 440px;
+      min-height: 100dvh;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
 
@@ -138,9 +148,46 @@
       padding: 24px 18px 56px;
     }
 
+    /* Bottom-anchored Login */
     .auth-wrap {
-      max-width: 400px;
-      margin: 44px auto 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .login-hero {
+      position: relative;
+      width: 100%;
+      height: clamp(240px, 38dvh, 360px);
+      border-radius: 20px 20px 0 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .login-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .login-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 45%,
+        color-mix(in srgb, var(--bg) 65%, transparent) 78%,
+        var(--bg) 100%
+      );
+      pointer-events: none;
+    }
+
+    .auth-copy {
+      position: relative;
+      z-index: 2;
+      padding: 0 4px;
+      margin-top: -12px;
+      margin-bottom: 10px;
     }
     .eyebrow {
       font-size: 11px;
@@ -163,16 +210,17 @@
     .lead {
       font-size: 14px;
       color: var(--muted);
-      line-height: 1.5;
-      margin-top: 6px;
-      margin-bottom: 18px;
+      line-height: 1.45;
+      margin-top: 4px;
     }
 
     .sheet {
+      position: relative;
+      z-index: 2;
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 18px;
     }
 
     .field { margin-bottom: 14px; }
@@ -403,12 +451,13 @@
     }
   </style>
 </head>
-<body>
+<body class="is-login">
   <header class="nav">
     <div class="nav-inner">
       <div class="brand">
         <span id="brandFallback" class="brand-fallback" aria-hidden="true"></span>
         <img id="brandLogo" class="brand-logo hidden" alt="Safaricom" />
+        <span>eSIM</span>
       </div>
       <div class="nav-right">
         <span id="shopTag" class="shop-tag hidden"></span>
@@ -432,9 +481,15 @@
   <main class="shell">
     <!-- Login -->
     <section id="loginView" class="auth-wrap">
-      <div class="eyebrow">Shop manager access</div>
-      <h1>Sign in</h1>
-      <p class="lead">Authenticate with your registered Safaricom shop phone number.</p>
+      <div id="loginHero" class="login-hero">
+        <img id="loginImg" alt="Veronica Adane Concert" />
+      </div>
+
+      <div class="auth-copy">
+        <div class="eyebrow">Shop manager access</div>
+        <h1>Sign in</h1>
+        <p class="lead">Authenticate with your registered Safaricom shop phone number.</p>
+      </div>
 
       <div class="sheet">
         <div id="loginAlert" class="notice hidden"></div>
@@ -538,7 +593,7 @@
         </div>
       </div>
 
-      <!-- Scoped via get_my_activations RPC -->
+      <!-- Scoped via get_my_activations RPC (Tier column omitted) -->
       <section class="table-card">
         <div class="table-top">
           <div>My activations <span id="myCount" class="table-count tabular">0</span></div>
@@ -550,12 +605,11 @@
               <tr>
                 <th>MSISDN</th>
                 <th>Ticket</th>
-                <th>Tier</th>
                 <th>Activated</th>
               </tr>
             </thead>
             <tbody id="myActivationsBody" class="tabular">
-              <tr><td colspan="4" class="empty-row">No activations recorded on this account yet.</td></tr>
+              <tr><td colspan="3" class="empty-row">No activations recorded on this account yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -567,15 +621,17 @@
     const SUPABASE_URL = 'https://uvfyhrmjbbhbkculsdlw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_kjOhLxX70kpx2dwUvR-WqA_a07HPxsN';
     const CONCERT_POSTER_URL = './92FFD014-CE44-438C-9456-B5C91C96214D.png';
+    const LOGIN_IMAGE_URL = './B90716EC-37FA-42F0-9D3C-4F8C7ACCB2DA.png';
     const LOGO_LIGHT_URL = './IMG_2088.png';
     const LOGO_DARK_URL = './IMG_2600.png';
     const DEMO_OTP = '123456';
 
     const posterImg = document.getElementById('posterImg');
     posterImg.src = CONCERT_POSTER_URL;
-    posterImg.addEventListener('error', () => {
-      posterImg.style.display = 'none';
-    }, { once: true });
+    posterImg.addEventListener('error', () => { posterImg.style.display = 'none'; }, { once: true });
+
+    const loginImg = document.getElementById('loginImg');
+    loginImg.src = LOGIN_IMAGE_URL;
 
     const brandLogo = document.getElementById('brandLogo');
     const brandFallback = document.getElementById('brandFallback');
@@ -702,6 +758,7 @@
       tag.textContent = manager.shop_name;
       tag.classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
+      document.body.classList.remove('is-login');
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       await loadMyActivations();
@@ -713,7 +770,7 @@
       document.getElementById('managerPhone').value = '';
       document.getElementById('otpInput').value = '';
       document.getElementById('myActivationsBody').innerHTML =
-        '<tr><td colspan="4" class="empty-row">No activations recorded on this account yet.</td></tr>';
+        '<tr><td colspan="3" class="empty-row">No activations recorded on this account yet.</td></tr>';
       document.getElementById('myCount').textContent = '0';
       document.getElementById('creditChip').textContent = '0 ETB';
       document.getElementById('appView').classList.add('hidden');
@@ -722,6 +779,7 @@
       document.getElementById('otpStep').classList.add('hidden');
       document.getElementById('phoneStep').classList.remove('hidden');
       document.getElementById('loginView').classList.remove('hidden');
+      document.body.classList.add('is-login');
     });
 
     function setStage(stage) {
@@ -827,7 +885,7 @@
 
       const tbody = document.getElementById('myActivationsBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty-row">No activations recorded on this account yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-row">No activations recorded on this account yet.</td></tr>';
         return;
       }
 
@@ -839,7 +897,6 @@
           return `<tr>
             <td><strong>${r.msisdn || '—'}</strong></td>
             <td>${r.ticket_code}</td>
-            <td>${r.ticket_tier}</td>
             <td>${when}</td>
           </tr>`;
         })
