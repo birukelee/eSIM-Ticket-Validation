@@ -63,10 +63,20 @@
     body.is-login .shell {
       max-width: 440px;
       min-height: 100dvh;
-      padding: 16px 18px 28px;
+      padding: 0 0 28px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+    }
+
+    body.is-login .auth-wrap {
+      gap: 0;
+    }
+
+    body.is-login .auth-copy,
+    body.is-login .sheet {
+      margin-left: 18px;
+      margin-right: 18px;
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
@@ -157,8 +167,8 @@
     .login-hero {
       position: relative;
       width: 100%;
-      height: clamp(240px, 38dvh, 360px);
-      border-radius: 20px 20px 0 0;
+      height: clamp(260px, 44dvh, 420px);
+      border-radius: 0;
       overflow: hidden;
       background: var(--bg);
     }
