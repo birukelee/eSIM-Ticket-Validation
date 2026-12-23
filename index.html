@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Safaricom · eSIM</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f7f9f8;
@@ -182,7 +181,7 @@
       object-position: center 14%;
       display: block;
     }
-    
+
     .login-hero::after {
       content: "";
       position: absolute;
@@ -255,7 +254,6 @@
       margin-bottom: 6px;
     }
 
-    .input-row { display: flex; gap: 8px; }
     .input {
       width: 100%;
       height: 42px;
@@ -286,6 +284,7 @@
       color: var(--ink);
       font-size: 13.5px;
       font-weight: 600;
+      text-decoration: none;
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
     }
@@ -298,6 +297,15 @@
       border-color: var(--green);
     }
     .btn-green:hover:not(:disabled) { background: var(--green-bright); border-color: var(--green-bright); }
+    .btn-outline-green {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-soft);
+    }
+    .btn-outline-green:hover {
+      background: var(--green);
+      color: var(--green-ink);
+    }
     .w-full { width: 100%; }
     .mt-8 { margin-top: 8px; }
 
@@ -421,14 +429,12 @@
       background: var(--ok-bg);
       color: var(--ok-fg);
       font-size: 13px;
-      margin-bottom: 14px;
-    }
-    .scanner-box {
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: #000;
       margin-bottom: 12px;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 16px 0;
     }
 
     .table-card {
@@ -534,7 +540,7 @@
         </div>
       </div>
       <p class="login-footnote">
-        Sign in to the portal, scan the concert ticket, link newly activated customer eSIM for free, and get your 45 ETB reimbursement claim.
+        Sign in to the portal, verify the concert ticket, register the customer eSIM for free, and get your 45 ETB reimbursement claim.
       </p>
     </section>
 
@@ -565,11 +571,11 @@
 
         <button id="startClaimBtn" class="claim-launcher" type="button">
           <div>
-            <div class="claim-launcher-title">Scan Ticket &amp; Link eSIM</div>
-            <div class="claim-launcher-sub">Verify ticket QR, lock for 15 min, then record new eSIM number</div>
+            <div class="claim-launcher-title">Verify Ticket &amp; Link eSIM</div>
+            <div class="claim-launcher-sub">Validate ticket code, lock for 15 min, then record new eSIM number</div>
           </div>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><path d="M14 14h3v3h-3z"/>
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
           </svg>
         </button>
       </div>
@@ -584,25 +590,29 @@
 
         <div id="ticketStage">
           <div class="field">
-            <label for="ticketInput">Concert ticket QR or code</label>
-            <div class="input-row">
-              <input id="ticketInput" class="input tabular" type="text" autocomplete="off" />
-              <button id="camToggleBtn" class="icon-btn" type="button" aria-label="Scan QR code" title="Scan QR code" style="width:42px;height:42px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><path d="M14 14h3v3h-3z"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="scannerWrap" class="scanner-box hidden">
-            <div id="qrReader"></div>
+            <label for="ticketInput">Concert ticket code</label>
+            <input id="ticketInput" class="input tabular" type="text" autocomplete="off" />
           </div>
 
           <button id="verifyTicketBtn" class="btn btn-green w-full" type="button">Verify &amp; lock ticket (15m)</button>
         </div>
 
-        <div id="msisdnStage" class="hidden">
+        <div id="postVerifyStage" class="hidden">
+          <a
+            id="registerEsimBtn"
+            href="https://esim.safaricom.et"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-green w-full mt-8"
+          >
+            <span>Register eSIM</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+
+          <hr class="divider" />
+
           <div class="verified-box tabular">
             <span>Verified: <strong id="verifiedCodeLabel"></strong></span>
             <button id="resetTicketBtn" class="btn btn-sm" type="button">Change</button>
@@ -648,6 +658,7 @@
     const LOGIN_IMAGE_URL = './B90716EC-37FA-42F0-9D3C-4F8C7ACCB2DA.png';
     const LOGO_LIGHT_URL = './IMG_2088.png';
     const LOGO_DARK_URL = './IMG_2600.png';
+    const REWARD_ETB = 45;
     const DEMO_OTP = '123456';
 
     const posterImg = document.getElementById('posterImg');
@@ -690,8 +701,6 @@
     let manager = null;
     let pendingManager = null;
     let verifiedTicket = null;
-    let scanner = null;
-    let scanning = false;
 
     const normPhone = (v) => {
       const d = (v || '').replace(/\D/g, '');
@@ -707,36 +716,6 @@
       el.classList.remove('hidden');
     };
     const hideAlert = (id) => document.getElementById(id).classList.add('hidden');
-
-    async function stopScanner() {
-      if (scanner && scanning) {
-        try { await scanner.stop(); scanner.clear(); } catch (_) {}
-      }
-      scanner = null;
-      scanning = false;
-      document.getElementById('scannerWrap').classList.add('hidden');
-    }
-
-    document.getElementById('camToggleBtn').addEventListener('click', async () => {
-      if (scanning) return stopScanner();
-      document.getElementById('scannerWrap').classList.remove('hidden');
-      const qr = new Html5Qrcode('qrReader');
-      scanner = qr;
-      try {
-        await qr.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
-          async (decoded) => {
-            document.getElementById('ticketInput').value = decoded.trim().toUpperCase();
-            await stopScanner();
-          }
-        );
-        scanning = true;
-      } catch (_) {
-        await stopScanner();
-        setAlert('claimAlert', 'warn', 'Camera unavailable. Enter the ticket code manually.');
-      }
-    });
 
     document.getElementById('sendOtpBtn').addEventListener('click', async () => {
       hideAlert('loginAlert');
@@ -790,8 +769,7 @@
       await loadMyActivations();
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await stopScanner();
+    document.getElementById('logoutBtn').addEventListener('click', () => {
       manager = pendingManager = verifiedTicket = null;
       document.getElementById('managerPhone').value = '';
       document.getElementById('otpInput').value = '';
@@ -808,32 +786,32 @@
       document.body.classList.add('is-login');
     });
 
-    function setStage(stage) {
-      const isMsisdn = stage === 'msisdn';
-      document.getElementById('stepBadge').textContent = isMsisdn ? 'Step 2 · Link eSIM' : 'Step 1 · Verify Ticket';
-      document.getElementById('ticketStage').classList.toggle('hidden', isMsisdn);
-      document.getElementById('msisdnStage').classList.toggle('hidden', !isMsisdn);
+    function syncVerificationState() {
+      const isVerified = Boolean(verifiedTicket);
+      document.getElementById('stepBadge').textContent = isVerified
+        ? 'Step 2 · Register & Link eSIM'
+        : 'Step 1 · Verify Ticket';
+      document.getElementById('ticketInput').disabled = isVerified;
+      document.getElementById('verifyTicketBtn').disabled = isVerified;
+      document.getElementById('postVerifyStage').classList.toggle('hidden', !isVerified);
+      if (isVerified) {
+        document.getElementById('verifiedCodeLabel').textContent = verifiedTicket;
+      }
     }
 
     document.getElementById('startClaimBtn').addEventListener('click', () => {
       hideAlert('claimAlert');
       document.getElementById('homeCard').classList.add('hidden');
       document.getElementById('claimSheet').classList.remove('hidden');
-      if (verifiedTicket) {
-        document.getElementById('verifiedCodeLabel').textContent = verifiedTicket;
-        setStage('msisdn');
-      } else {
-        setStage('ticket');
-      }
+      syncVerificationState();
     });
 
-    document.getElementById('closeClaimBtn').addEventListener('click', async () => {
-      await stopScanner();
+    document.getElementById('closeClaimBtn').addEventListener('click', () => {
       document.getElementById('claimSheet').classList.add('hidden');
       document.getElementById('homeCard').classList.remove('hidden');
       const ln = document.getElementById('lockNotice');
       if (verifiedTicket) {
-        ln.textContent = `Ticket ${verifiedTicket} is locked for 15 minutes. Complete onboarding, then resume.`;
+        ln.textContent = `Ticket ${verifiedTicket} is locked for 15 minutes. Complete onboarding on esim.safaricom.et, then resume.`;
         ln.classList.remove('hidden');
       } else {
         ln.classList.add('hidden');
@@ -843,14 +821,15 @@
     document.getElementById('resetTicketBtn').addEventListener('click', () => {
       verifiedTicket = null;
       document.getElementById('ticketInput').value = '';
+      document.getElementById('msisdnInput').value = '';
       hideAlert('claimAlert');
-      setStage('ticket');
+      syncVerificationState();
     });
 
     document.getElementById('verifyTicketBtn').addEventListener('click', async () => {
       hideAlert('claimAlert');
       const code = document.getElementById('ticketInput').value.trim().toUpperCase();
-      if (!code) return setAlert('claimAlert', 'bad', 'Scan or enter a ticket code.');
+      if (!code) return setAlert('claimAlert', 'bad', 'Enter a ticket code.');
 
       const btn = document.getElementById('verifyTicketBtn');
       btn.disabled = true;
@@ -864,15 +843,14 @@
       if (!data.ok) return setAlert('claimAlert', 'bad', data.message);
 
       verifiedTicket = data.ticket_code;
-      document.getElementById('verifiedCodeLabel').textContent = verifiedTicket;
-      setStage('msisdn');
-      setAlert('claimAlert', 'ok', `${data.message} Complete onboarding on the Safaricom portal, then enter the eSIM number.`);
+      syncVerificationState();
+      setAlert('claimAlert', 'ok', `${data.message} Click "Register eSIM" below to complete onboarding, then enter the new eSIM number.`);
     });
 
     document.getElementById('completeClaimBtn').addEventListener('click', async () => {
       hideAlert('claimAlert');
       const msisdn = normPhone(document.getElementById('msisdnInput').value);
-      if (!verifiedTicket) return setStage('ticket');
+      if (!verifiedTicket) return syncVerificationState();
       if (msisdn.length !== 12 || !msisdn.startsWith('2517')) {
         return setAlert('claimAlert', 'bad', 'Enter a valid activated eSIM MSISDN.');
       }
@@ -892,8 +870,8 @@
       verifiedTicket = null;
       document.getElementById('ticketInput').value = '';
       document.getElementById('msisdnInput').value = '';
-      setStage('ticket');
-      setAlert('claimAlert', 'ok', data.message);
+      syncVerificationState();
+      setAlert('claimAlert', 'ok', `${data.message} (+${REWARD_ETB} ETB reward credited)`);
       await loadMyActivations();
     });
 
@@ -906,7 +884,7 @@
       if (error) return;
       const rows = data || [];
       document.getElementById('myCount').textContent = rows.length;
-      const totalEtb = rows.reduce((sum, r) => sum + Number(r.reimbursement_etb || 50), 0);
+      const totalEtb = rows.reduce((sum, r) => sum + Number(r.reimbursement_etb || REWARD_ETB), 0);
       document.getElementById('creditChip').textContent = `${totalEtb} ETB`;
 
       const tbody = document.getElementById('myActivationsBody');
