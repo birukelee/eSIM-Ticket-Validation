@@ -3,231 +3,520 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Safaricom · Back-Office Admin</title>
+  <title>Safaricom · Admin Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f4f7f5;
-      --panel: #ffffff;
-      --panel-2: #eef4f0;
-      --line: rgba(15, 23, 42, 0.09);
-      --line-strong: rgba(15, 23, 42, 0.16);
-      --ink: #0f172a;
-      --muted: #64748b;
-      --green: #008a45;
-      --green-bright: #16a34a;
-      --green-soft: rgba(0, 138, 69, 0.11);
-      --green-ink: #ffffff;
-      --ok-bg: rgba(16, 185, 129, 0.12);
-      --ok-fg: #047857;
-      --bad-bg: rgba(239, 68, 68, 0.12);
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --sidebar-bg: #fafafa;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --ink: #09090b;
+      --muted: #71717a;
+      --accent: #008a45;
+      --accent-hover: #007339;
+      --accent-soft: rgba(0, 138, 69, 0.1);
+      --accent-ink: #ffffff;
+      --ok-bg: #dcfce7;
+      --ok-fg: #15803d;
+      --bad-bg: #fee2e2;
       --bad-fg: #b91c1c;
-      --ring: rgba(0, 138, 69, 0.22);
+      --ring: rgba(0, 138, 69, 0.18);
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
     }
+
     [data-theme="dark"] {
-      --bg: #090d0b;
-      --panel: #101713;
-      --panel-2: #17221c;
-      --line: rgba(255, 255, 255, 0.09);
-      --line-strong: rgba(255, 255, 255, 0.18);
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --green: #16a34a;
-      --green-bright: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.14);
-      --green-ink: #052e16;
-      --ok-bg: rgba(34, 197, 94, 0.14);
+      --bg: #09090b;
+      --surface: #09090b;
+      --surface-subtle: #18181b;
+      --sidebar-bg: #0c0d0f;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #16a34a;
+      --accent-hover: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --accent-ink: #052e16;
+      --ok-bg: rgba(34, 197, 94, 0.16);
       --ok-fg: #86efac;
-      --bad-bg: rgba(239, 68, 68, 0.14);
+      --bad-bg: rgba(239, 68, 68, 0.16);
       --bad-fg: #fca5a5;
-      --ring: rgba(34, 197, 94, 0.26);
+      --ring: rgba(34, 197, 94, 0.24);
+      --shadow-sm: none;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--ink);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
       min-height: 100dvh;
     }
+
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
 
-    .nav {
-      position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(12px);
-      background: color-mix(in srgb, var(--bg) 86%, transparent);
-      border-bottom: 1px solid var(--line);
+    /* Auth Gate */
+    .auth-shell {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--surface-subtle);
     }
-    .nav-inner {
-      max-width: 1180px; margin: 0 auto; height: 60px; padding: 0 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
-    .brand img { height: 26px; width: auto; object-fit: contain; display: block; }
-    .badge-role {
-      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
-      background: var(--green-soft); color: var(--green);
-    }
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
-
-    .shell { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
-    }
-    .login-box { max-width: 420px; margin: 64px auto; }
-    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-    .muted { color: var(--muted); font-size: 13px; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      height: 38px; padding: 0 14px; border-radius: 9px;
-      border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink);
-      font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .btn:hover:not(:disabled) { background: var(--panel-2); }
-    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
-    .btn-green { background: var(--green); color: var(--green-ink); border-color: var(--green); }
-    .btn-green:hover:not(:disabled) { background: var(--green-bright); }
-    .btn-danger { background: var(--bad-bg); color: var(--bad-fg); border-color: transparent; }
-    .w-full { width: 100%; }
-
-    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    .input, .select {
-      width: 100%; height: 38px; padding: 0 11px; border-radius: 9px;
-      border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font-size: 13.5px;
-      outline: none;
-    }
-    .input:focus, .select:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--ring); }
-
-    .notice { padding: 10px 13px; border-radius: 9px; font-size: 13px; margin-bottom: 14px; }
-    .notice-ok { background: var(--ok-bg); color: var(--ok-fg); }
-    .notice-bad { background: var(--bad-bg); color: var(--bad-fg); }
-
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px;
-    }
-    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    .filters-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) auto; gap: 12px; align-items: end;
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 18px;
     }
-    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .auth-brand img { height: 24px; width: auto; object-fit: contain; }
+    .auth-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+    .auth-desc { font-size: 13px; color: var(--muted); margin-top: 4px; margin-bottom: 18px; }
 
-    .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-    .tab-btn {
-      padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    /* App Layout */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100dvh;
     }
-    .tab-btn.active { background: var(--green-soft); color: var(--green); border-color: rgba(0, 138, 69, 0.25); }
 
-    .trend-bars {
-      display: flex; align-items: flex-end; gap: 6px; height: 92px; padding-top: 12px;
+    .sidebar {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
     }
-    .trend-col { flex: 1; min-width: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .trend-bar { width: 100%; border-radius: 5px 5px 0 0; background: var(--green); min-height: 4px; }
-    .trend-lbl { font-size: 10px; color: var(--muted); }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+    }
+    .sidebar-brand img { height: 22px; width: auto; object-fit: contain; }
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0 10px 6px;
+      letter-spacing: 0.02em;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 2px; }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .nav-item:hover { background: var(--surface-subtle); color: var(--ink); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-weight: 600;
+      border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
 
-    .scroll { overflow-x: auto; }
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .admin-meta { padding: 0 8px; }
+    .admin-email { font-size: 12px; font-weight: 600; word-break: break-all; }
+    .admin-role { font-size: 11px; color: var(--muted); }
+
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .breadcrumb { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .content { padding: 24px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .page-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+    .page-head p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+    /* Cards & KPIs */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-pad { padding: 18px; }
+    .card-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .card-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      margin-top: 8px;
+    }
+    .kpi-foot { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-destructive {
+      background: var(--bad-bg);
+      border-color: transparent;
+      color: var(--bad-fg);
+      font-weight: 600;
+    }
+    .w-full { width: 100%; }
+
+    /* Chart */
+    .chart-wrap {
+      height: 210px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding-top: 16px;
+    }
+    .bar-col {
+      flex: 1;
+      min-width: 24px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 44px;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--accent);
+      opacity: 0.88;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      min-height: 6px;
+    }
+    .bar-col:hover .bar-fill { opacity: 1; transform: translateY(-2px); }
+    .bar-lbl { font-size: 10.5px; color: var(--muted); }
+
+    .shop-breakdown { display: flex; flex-direction: column; gap: 12px; }
+    .shop-row-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+    .progress-track { height: 7px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-    th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
-    .pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
-    .pill-off { background: var(--bad-bg); color: var(--bad-fg); }
+    th, td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface-subtle);
+    }
+    tbody tr:hover { background: color-mix(in srgb, var(--surface-subtle) 65%, transparent); }
+    tbody tr:last-child td { border-bottom: none; }
 
-    .mgr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto; gap: 10px; align-items: end; margin-bottom: 16px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-off { background: var(--bad-bg); color: var(--bad-fg); }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+    .alert-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .alert-bad { background: var(--bad-bg); color: var(--bad-fg); }
+
+    .mgr-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .mobile-only { display: none; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-grid { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mgr-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 40;
+        width: 256px;
+        transform: translateX(-100%);
+        transition: transform 0.18s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-only { display: inline-flex; }
+      .content { padding: 16px; }
+    }
 
     @media print {
-      .nav, .filters-grid, .toolbar-actions, .tabs, #managersTab, .no-print { display: none !important; }
-      body { background: #fff; color: #000; }
-      .card { border: 1px solid #ddd; box-shadow: none; }
+      .sidebar, .topbar, .filter-bar, .no-print { display: none !important; }
+      .app-layout { display: block; }
+      .content { padding: 0; }
+      .card { box-shadow: none; border-color: #ddd; }
     }
   </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-inner">
-      <div class="brand">
-        <img id="brandLogo" src="./IMG_2088.png" alt="Safaricom" />
-        <span>Back-Office Console</span>
-        <span class="badge-role">ADMIN</span>
+  <!-- Auth Gate -->
+  <div id="authGate" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img id="authLogo" src="./IMG_2088.png" alt="Safaricom" />
+        <span class="badge badge-ok">Back Office</span>
       </div>
-      <div class="nav-actions no-print">
-        <button id="themeBtn" class="btn btn-sm" type="button">Theme</button>
-        <button id="logoutBtn" class="btn btn-sm hidden" type="button">Sign out</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="shell">
-    <!-- Admin Gate -->
-    <section id="loginSection" class="card login-box">
-      <h1 style="margin-bottom:4px;">Back-office sign in</h1>
-      <p class="muted" style="margin-bottom:16px;">Enter your authorized Safaricom operations email.</p>
-      <div id="loginAlert" class="notice hidden"></div>
+      <div class="auth-title">Sign in to console</div>
+      <p class="auth-desc">Use your allowlisted operations email to access redemption metrics and shop managers.</p>
+      <div id="authAlert" class="alert alert-bad hidden"></div>
       <div class="field" style="margin-bottom:12px;">
-        <label for="adminEmailInput">Admin email</label>
-        <input id="adminEmailInput" class="input" type="email" placeholder="ops@safaricom.et" />
+        <label for="adminEmailInput">Work email</label>
+        <input id="adminEmailInput" class="input" type="email" placeholder="biruk.kassaye@safaricom.et" autocomplete="email" />
       </div>
-      <button id="adminLoginBtn" class="btn btn-green w-full" type="button">Continue to dashboard</button>
-    </section>
+      <button id="adminLoginBtn" class="btn btn-primary w-full" type="button">Continue</button>
+    </div>
+  </div>
 
-    <!-- Dashboard -->
-    <section id="dashboardSection" class="hidden">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
-        <div>
-          <h1>Redemption &amp; Reward Telemetry</h1>
-          <p id="adminSessionLabel" class="muted"></p>
-        </div>
-        <div class="toolbar-actions">
-          <button id="exportCsvBtn" class="btn btn-green" type="button">Download CSV report</button>
-          <button id="printBtn" class="btn" type="button">Print / PDF</button>
+  <!-- Dashboard Shell -->
+  <div id="dashboardShell" class="app-layout hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <img id="sideLogo" src="./IMG_2088.png" alt="Safaricom" />
+          <span>eSIM Ops</span>
         </div>
       </div>
 
-      <!-- KPIs -->
-      <div class="kpi-grid tabular">
-        <div class="card">
-          <div class="kpi-label">eSIM sales completed</div>
-          <div id="kpiSales" class="kpi-val">0</div>
-          <div class="kpi-sub">Unique activated MSISDNs</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Tickets claimed</div>
-          <div id="kpiTickets" class="kpi-val">0</div>
-          <div class="kpi-sub">Status: REDEEMED</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Total rewards issued</div>
-          <div id="kpiRewards" class="kpi-val">0 ETB</div>
-          <div class="kpi-sub">Auto-credited at 45 ETB / claim</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Active shop managers</div>
-          <div id="kpiManagers" class="kpi-val">0</div>
-          <div class="kpi-sub">Eligible to redeem</div>
-        </div>
+      <div>
+        <div class="nav-group-label">Workspace</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="overview" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" data-view="activations" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Activations Ledger</span>
+          </button>
+          <button class="nav-item" data-view="managers" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Shop Managers</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- Tabs -->
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="activationsTab" type="button">Activations &amp; Report</button>
-        <button class="tab-btn" data-tab="managersTab" type="button">Shop Manager Users</button>
+      <div class="sidebar-footer">
+        <div class="admin-meta">
+          <div id="sidebarEmail" class="admin-email">—</div>
+          <div class="admin-role">Back-Office Admin</div>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm w-full" type="button">Sign out</button>
       </div>
+    </aside>
 
-      <!-- Tab 1: Activations -->
-      <div id="activationsTab">
-        <div class="filters-grid">
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuBtn" class="btn btn-sm mobile-only" type="button" aria-label="Toggle menu">Menu</button>
+          <span id="breadcrumbLabel" class="breadcrumb">Overview</span>
+        </div>
+        <div class="topbar-right no-print">
+          <button id="themeBtn" class="btn btn-sm" type="button">Theme</button>
+          <button id="exportCsvBtn" class="btn btn-primary btn-sm" type="button">Export CSV</button>
+          <button id="printBtn" class="btn btn-sm" type="button">Print</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <h1 id="pageTitle">Overview</h1>
+            <p id="pageSubtitle">Veronica Adane free eSIM redemptions and automated 45 ETB shop rewards.</p>
+          </div>
+        </div>
+
+        <!-- Global Filters -->
+        <section class="filter-bar">
           <div class="field">
-            <label for="dateFrom">From date</label>
+            <label for="dateFrom">From</label>
             <input id="dateFrom" class="input tabular" type="date" />
           </div>
           <div class="field">
-            <label for="dateTo">To date</label>
+            <label for="dateTo">To</label>
             <input id="dateTo" class="input tabular" type="date" />
           </div>
           <div class="field">
@@ -237,117 +526,240 @@
             </select>
           </div>
           <div class="field">
-            <label for="phoneSearch">Manager phone search</label>
+            <label for="phoneSearch">Manager phone</label>
             <input id="phoneSearch" class="input tabular" type="search" placeholder="2517... or 07..." />
           </div>
-          <div class="toolbar-actions">
-            <button id="applyFiltersBtn" class="btn btn-green" type="button">Apply</button>
+          <div style="display:flex; gap:8px;">
+            <button id="applyFiltersBtn" class="btn btn-primary" type="button">Apply</button>
             <button id="resetFiltersBtn" class="btn" type="button">Reset</button>
           </div>
-        </div>
+        </section>
 
-        <div class="card" style="margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:13.5px;">Daily redemption volume (EAT)</strong>
-            <span id="trendSummary" class="muted tabular"></span>
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="viewOverview">
+          <div class="kpi-grid tabular">
+            <div class="card card-pad">
+              <div class="kpi-top"><span>eSIM Sales</span><span>MSISDN</span></div>
+              <div id="kpiSales" class="kpi-value">0</div>
+              <div class="kpi-foot">Completed activations</div>
+            </div>
+            <div class="card card-pad">
+              <div class="kpi-top"><span>Tickets Claimed</span><span>REDEEMED</span></div>
+              <div id="kpiTickets" class="kpi-value">0</div>
+              <div class="kpi-foot">Unique ticket codes</div>
+            </div>
+            <div class="card card-pad">
+              <div class="kpi-top"><span>Rewards Issued</span><span>ETB</span></div>
+              <div id="kpiRewards" class="kpi-value">0 ETB</div>
+              <div class="kpi-foot">45 ETB per verified claim</div>
+            </div>
+            <div class="card card-pad">
+              <div class="kpi-top"><span>Active Managers</span><span>OPS</span></div>
+              <div id="kpiManagers" class="kpi-value">0</div>
+              <div class="kpi-foot">Enabled shop accounts</div>
+            </div>
           </div>
-          <div id="trendBars" class="trend-bars"></div>
-        </div>
 
-        <div class="card scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Ticket</th>
-                <th>eSIM MSISDN</th>
-                <th>Manager</th>
-                <th>Manager Phone</th>
-                <th>Shop</th>
-                <th>Reward</th>
-                <th>Redeemed At</th>
-              </tr>
-            </thead>
-            <tbody id="activationsBody" class="tabular">
-              <tr><td colspan="7" class="muted" style="text-align:center; padding:24px;">No records loaded.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+          <div class="bento-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Daily Redemptions</div>
+                  <div class="card-desc">Volume in Africa/Addis_Ababa time</div>
+                </div>
+                <span id="trendSummary" class="badge badge-ok tabular">0 days</span>
+              </div>
+              <div class="card-pad">
+                <div id="trendBars" class="chart-wrap"></div>
+              </div>
+            </div>
 
-      <!-- Tab 2: User Management -->
-      <div id="managersTab" class="hidden">
-        <div class="card" style="margin-bottom:16px;">
-          <strong style="display:block; margin-bottom:12px; font-size:14px;">Create shop manager</strong>
-          <div id="mgrAlert" class="notice hidden"></div>
-          <div class="mgr-form">
-            <div class="field">
-              <label for="newMgrPhone">Phone number</label>
-              <input id="newMgrPhone" class="input tabular" type="tel" placeholder="2517XXXXXXXX" />
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Top Shops by Volume</div>
+                  <div class="card-desc">Share of filtered activations</div>
+                </div>
+              </div>
+              <div class="card-pad">
+                <div id="shopBreakdown" class="shop-breakdown tabular"></div>
+              </div>
             </div>
-            <div class="field">
-              <label for="newMgrName">Full name</label>
-              <input id="newMgrName" class="input" type="text" placeholder="Abebe Bikila" />
-            </div>
-            <div class="field">
-              <label for="newMgrShop">Shop name</label>
-              <input id="newMgrShop" class="input" type="text" placeholder="Bole Medhanialem Shop" />
-            </div>
-            <button id="createMgrBtn" class="btn btn-green" type="button">Add manager</button>
           </div>
-        </div>
 
-        <div class="card scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Manager</th>
-                <th>Phone</th>
-                <th>Shop</th>
-                <th>Sales</th>
-                <th>Rewards</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="managersBody" class="tabular"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Recent Activations</div>
+                <div class="card-desc">Latest 10 verified claims matching active filters</div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>eSIM MSISDN</th>
+                    <th>Manager</th>
+                    <th>Shop</th>
+                    <th>Reward</th>
+                    <th>Redeemed</th>
+                  </tr>
+                </thead>
+                <tbody id="recentBody" class="tabular"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVATIONS LEDGER -->
+        <section id="viewActivations" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Full Activations Ledger</div>
+                <div id="ledgerCount" class="card-desc tabular">0 records</div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>eSIM MSISDN</th>
+                    <th>Manager</th>
+                    <th>Manager Phone</th>
+                    <th>Shop</th>
+                    <th>Reward</th>
+                    <th>Redeemed At</th>
+                  </tr>
+                </thead>
+                <tbody id="activationsBody" class="tabular"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SHOP MANAGERS -->
+        <section id="viewManagers" class="hidden">
+          <div class="card card-pad" style="margin-bottom:16px;">
+            <div class="card-title" style="margin-bottom:12px;">Create Shop Manager</div>
+            <div id="mgrAlert" class="alert hidden"></div>
+            <div class="mgr-grid">
+              <div class="field">
+                <label for="newMgrPhone">Phone number</label>
+                <input id="newMgrPhone" class="input tabular" type="tel" placeholder="2517XXXXXXXX" />
+              </div>
+              <div class="field">
+                <label for="newMgrName">Full name</label>
+                <input id="newMgrName" class="input" type="text" placeholder="Abebe Bikila" />
+              </div>
+              <div class="field">
+                <label for="newMgrShop">Shop name</label>
+                <input id="newMgrShop" class="input" type="text" placeholder="Bole Shop" />
+              </div>
+              <button id="createMgrBtn" class="btn btn-primary" type="button">Add manager</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Shop Manager Accounts</div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Manager</th>
+                    <th>Phone</th>
+                    <th>Shop</th>
+                    <th>Sales</th>
+                    <th>Rewards</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="managersBody" class="tabular"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://uvfyhrmjbbhbkculsdlw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_kjOhLxX70kpx2dwUvR-WqA_a07HPxsN';
-    const LOGO_LIGHT_URL = './IMG_2088.png';
-    const LOGO_DARK_URL = './IMG_2600.png';
+    const LOGO_LIGHT = './IMG_2088.png';
+    const LOGO_DARK = './IMG_2600.png';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let adminEmail = '';
     let latestRows = [];
 
-    const themeBtn = document.getElementById('themeBtn');
-    const brandLogo = document.getElementById('brandLogo');
+    const viewMeta = {
+      overview: { title: 'Overview', sub: 'Veronica Adane free eSIM redemptions and automated 45 ETB shop rewards.' },
+      activations: { title: 'Activations Ledger', sub: 'Filterable audit trail of ticket locks, MSISDN bindings, and payouts.' },
+      managers: { title: 'Shop Managers', sub: 'Provision shop managers and toggle portal eligibility.' },
+    };
+
     function setTheme(dark) {
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      brandLogo.src = dark ? LOGO_DARK_URL : LOGO_LIGHT_URL;
+      const src = dark ? LOGO_DARK : LOGO_LIGHT;
+      document.getElementById('authLogo').src = src;
+      document.getElementById('sideLogo').src = src;
     }
-    themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'dark'));
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      setTheme(document.documentElement.dataset.theme !== 'dark');
+    });
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        const key = btn.dataset.view;
+        document.querySelectorAll('.nav-item').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        document.getElementById('activationsTab').classList.toggle('hidden', btn.dataset.tab !== 'activationsTab');
-        document.getElementById('managersTab').classList.toggle('hidden', btn.dataset.tab !== 'managersTab');
+        document.getElementById('viewOverview').classList.toggle('hidden', key !== 'overview');
+        document.getElementById('viewActivations').classList.toggle('hidden', key !== 'activations');
+        document.getElementById('viewManagers').classList.toggle('hidden', key !== 'managers');
+        document.getElementById('breadcrumbLabel').textContent = viewMeta[key].title;
+        document.getElementById('pageTitle').textContent = viewMeta[key].title;
+        document.getElementById('pageSubtitle').textContent = viewMeta[key].sub;
+        document.getElementById('sidebar').classList.remove('open');
       });
     });
 
-    function showNotice(id, kind, msg) {
+    function showAlert(id, kind, msg) {
       const el = document.getElementById(id);
-      el.className = `notice notice-${kind}`;
+      el.className = `alert alert-${kind}`;
       el.textContent = msg;
       el.classList.remove('hidden');
+    }
+
+    function renderShopBreakdown(rows) {
+      const map = new Map();
+      rows.forEach((r) => {
+        const s = r.shop_name || 'Unassigned';
+        map.set(s, (map.get(s) || 0) + 1);
+      });
+      const entries = [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const total = Math.max(1, rows.length);
+      const el = document.getElementById('shopBreakdown');
+      if (!entries.length) {
+        el.innerHTML = '<span class="card-desc">No shop data in current filter.</span>';
+        return;
+      }
+      el.innerHTML = entries.map(([shop, count]) => {
+        const pct = Math.round((count / total) * 100);
+        return `<div>
+          <div class="shop-row-head"><span>${shop}</span><strong>${count} (${pct}%)</strong></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
     }
 
     async function loadDashboard() {
@@ -374,10 +786,7 @@
         sb.rpc('admin_list_managers', { p_admin_email: adminEmail }),
       ]);
 
-      if (ovRes.error) {
-        showNotice('loginAlert', 'bad', ovRes.error.message || 'Access denied.');
-        return;
-      }
+      if (ovRes.error) return showAlert('authAlert', 'bad', ovRes.error.message || 'Access denied.');
 
       const ov = ovRes.data || {};
       document.getElementById('kpiSales').textContent = Number(ov.total_sales || 0).toLocaleString();
@@ -385,39 +794,48 @@
       document.getElementById('kpiRewards').textContent = `${Number(ov.total_reward_etb || 0).toLocaleString()} ETB`;
       document.getElementById('kpiManagers').textContent = Number(ov.active_managers || 0).toLocaleString();
 
-      const shopSelect = document.getElementById('shopFilter');
-      const currentShop = shopSelect.value;
+      const sel = document.getElementById('shopFilter');
+      const prev = sel.value;
       const shops = ov.shops || [];
-      shopSelect.innerHTML = '<option value="">All shops</option>' +
+      sel.innerHTML = '<option value="">All shops</option>' +
         shops.map((s) => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
-      if (shops.includes(currentShop)) shopSelect.value = currentShop;
+      if (shops.includes(prev)) sel.value = prev;
 
       const daily = ov.daily || [];
-      const maxCount = Math.max(1, ...daily.map((d) => Number(d.sales_count || 0)));
-      document.getElementById('trendSummary').textContent = daily.length
-        ? `${daily.length} active day(s)`
-        : 'No redemptions in range';
-      document.getElementById('trendBars').innerHTML = daily.map((d) => {
-        const pct = Math.max(8, Math.round((Number(d.sales_count || 0) / maxCount) * 100));
-        return `<div class="trend-col" title="${d.day}: ${d.sales_count} sales (${d.reward_etb} ETB)">
-          <div class="trend-bar" style="height:${pct}%"></div>
-          <span class="trend-lbl">${String(d.day).slice(5)}</span>
-        </div>`;
-      }).join('');
+      const maxVal = Math.max(1, ...daily.map((d) => Number(d.sales_count || 0)));
+      document.getElementById('trendSummary').textContent = `${daily.length} day(s)`;
+      document.getElementById('trendBars').innerHTML = daily.length
+        ? daily.map((d) => {
+            const pct = Math.max(10, Math.round((Number(d.sales_count || 0) / maxVal) * 100));
+            return `<div class="bar-col" title="${d.day}: ${d.sales_count} sales (${d.reward_etb} ETB)">
+              <div class="bar-fill" style="height:${pct}%"></div>
+              <span class="bar-lbl">${String(d.day).slice(5)}</span>
+            </div>`;
+          }).join('')
+        : '<span class="card-desc">No redemptions in selected window.</span>';
 
       latestRows = actRes.data || [];
-      const actBody = document.getElementById('activationsBody');
-      actBody.innerHTML = latestRows.length
-        ? latestRows.map((r) => `<tr>
-            <td>${r.ticket_code}</td>
-            <td><strong>${r.msisdn || '—'}</strong></td>
-            <td>${r.manager_name || '—'}</td>
-            <td>${r.manager_phone || '—'}</td>
-            <td>${r.shop_name || '—'}</td>
-            <td>${Number(r.reimbursement_etb || 45)} ETB</td>
-            <td>${r.redeemed_at ? new Date(r.redeemed_at).toLocaleString() : '—'}</td>
-          </tr>`).join('')
-        : '<tr><td colspan="7" class="muted" style="text-align:center; padding:24px;">No matching activations.</td></tr>';
+      renderShopBreakdown(latestRows);
+      document.getElementById('ledgerCount').textContent = `${latestRows.length} record(s)`;
+
+      document.getElementById('recentBody').innerHTML = latestRows.slice(0, 10).map((r) => `<tr>
+        <td>${r.ticket_code}</td>
+        <td><strong>${r.msisdn || '—'}</strong></td>
+        <td>${r.manager_name || '—'}</td>
+        <td>${r.shop_name || '—'}</td>
+        <td>${Number(r.reimbursement_etb || 45)} ETB</td>
+        <td>${r.redeemed_at ? new Date(r.redeemed_at).toLocaleString() : '—'}</td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">No records.</td></tr>';
+
+      document.getElementById('activationsBody').innerHTML = latestRows.map((r) => `<tr>
+        <td>${r.ticket_code}</td>
+        <td><strong>${r.msisdn || '—'}</strong></td>
+        <td>${r.manager_name || '—'}</td>
+        <td>${r.manager_phone || '—'}</td>
+        <td>${r.shop_name || '—'}</td>
+        <td>${Number(r.reimbursement_etb || 45)} ETB</td>
+        <td>${r.redeemed_at ? new Date(r.redeemed_at).toLocaleString() : '—'}</td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">No matching activations.</td></tr>';
 
       const mgrRows = mgrRes.data || [];
       document.getElementById('managersBody').innerHTML = mgrRows.map((m) => `<tr>
@@ -426,9 +844,9 @@
         <td>${m.shop_name}</td>
         <td>${m.activations_count}</td>
         <td>${Number(m.reward_etb || 0)} ETB</td>
-        <td><span class="pill ${m.is_active ? 'pill-ok' : 'pill-off'}">${m.is_active ? 'Active' : 'Inactive'}</span></td>
+        <td><span class="badge ${m.is_active ? 'badge-ok' : 'badge-off'}">${m.is_active ? 'Active' : 'Inactive'}</span></td>
         <td>
-          <button class="btn btn-sm ${m.is_active ? 'btn-danger' : 'btn-green'}" type="button"
+          <button class="btn btn-sm ${m.is_active ? 'btn-destructive' : 'btn-primary'}" type="button"
             onclick="toggleManagerStatus('${m.phone_number}', ${!m.is_active})">
             ${m.is_active ? 'Deactivate' : 'Activate'}
           </button>
@@ -442,10 +860,8 @@
         p_phone_number: phone,
         p_is_active: nextActive,
       });
-      if (error || !data?.ok) {
-        return showNotice('mgrAlert', 'bad', error?.message || data?.message || 'Update failed.');
-      }
-      showNotice('mgrAlert', 'ok', data.message);
+      if (error || !data?.ok) return showAlert('mgrAlert', 'bad', error?.message || data?.message || 'Update failed.');
+      showAlert('mgrAlert', 'ok', data.message);
       await loadDashboard();
     };
 
@@ -453,8 +869,7 @@
       const phone = document.getElementById('newMgrPhone').value.trim();
       const name = document.getElementById('newMgrName').value.trim();
       const shop = document.getElementById('newMgrShop').value.trim();
-      if (!phone || !name || !shop) return showNotice('mgrAlert', 'bad', 'Fill phone, name, and shop.');
-
+      if (!phone || !name || !shop) return showAlert('mgrAlert', 'bad', 'Complete all fields.');
       const { data, error } = await sb.rpc('admin_create_manager', {
         p_admin_email: adminEmail,
         p_phone_number: phone,
@@ -462,40 +877,31 @@
         p_shop_name: shop,
         p_is_active: true,
       });
-      if (error || !data?.ok) {
-        return showNotice('mgrAlert', 'bad', error?.message || data?.message || 'Could not create manager.');
-      }
+      if (error || !data?.ok) return showAlert('mgrAlert', 'bad', error?.message || data?.message || 'Could not create manager.');
       document.getElementById('newMgrPhone').value = '';
       document.getElementById('newMgrName').value = '';
       document.getElementById('newMgrShop').value = '';
-      showNotice('mgrAlert', 'ok', data.message);
+      showAlert('mgrAlert', 'ok', data.message);
       await loadDashboard();
     });
 
     document.getElementById('adminLoginBtn').addEventListener('click', async () => {
       const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
-      if (!email) return showNotice('loginAlert', 'bad', 'Enter an admin email.');
+      if (!email) return showAlert('authAlert', 'bad', 'Enter your operations email.');
+      const test = await sb.rpc('admin_get_overview', { p_admin_email: email });
+      if (test.error) return showAlert('authAlert', 'bad', 'Unauthorized admin account.');
       adminEmail = email;
-
-      const test = await sb.rpc('admin_get_overview', { p_admin_email: adminEmail });
-      if (test.error) {
-        adminEmail = '';
-        return showNotice('loginAlert', 'bad', 'Unauthorized admin account.');
-      }
-
-      document.getElementById('adminSessionLabel').textContent = `Signed in as ${adminEmail}`;
-      document.getElementById('loginSection').classList.add('hidden');
-      document.getElementById('dashboardSection').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('sidebarEmail').textContent = adminEmail;
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('dashboardShell').classList.remove('hidden');
       await loadDashboard();
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       adminEmail = '';
       latestRows = [];
-      document.getElementById('dashboardSection').classList.add('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
-      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('dashboardShell').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('hidden');
     });
 
     document.getElementById('applyFiltersBtn').addEventListener('click', loadDashboard);
